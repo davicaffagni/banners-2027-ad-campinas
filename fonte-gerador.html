@@ -230,10 +230,18 @@ function drawText(ctx,f,cfg,t,setor){
     const mk=sz=>{const r=runs.map(x=>({t:x.t,c:x.c,sz:sz*x.k,w:meas(x.t,sz*x.k)}));return{runs:r,w:r.reduce((a,b)=>a+b.w,0),h:Math.max(...r.map(x=>x.sz))};};
     let L=mk(base);if(L.w>maxW)L=mk(base*maxW/L.w);return L;
   };
-  // Padrão fixo: "AD CAMPINAS - Nome do Setor" (Sede = só "AD CAMPINAS")
+  // Padrão fixo: "AD CAMPINAS - NOME DO SETOR" numa linha (Sede = só "AD CAMPINAS").
+  // Se não couber no tamanho padrão, vira duas linhas centralizadas: AD CAMPINAS em cima, setor embaixo, mesmo tamanho.
   let lines;
   if(!sec)lines=[fit([{t:pre,c:t.color,k:1}])];
-  else lines=[fit([{t:pre+' - ',c:t.color,k:1},{t:sec,c:t.colorSetor,k:1}])];
+  else{
+    const one=fit([{t:pre+' - ',c:t.color,k:1},{t:sec,c:t.colorSetor,k:1}]);
+    if(one.runs[0].sz>=base*.999)lines=[one];
+    else{
+      const mk=sz=>[{t:pre,c:t.color},{t:sec,c:t.colorSetor}].map(x=>{const w=meas(x.t,sz);return{runs:[{t:x.t,c:x.c,sz,w}],w,h:sz};});
+      lines=mk(base);const mw=Math.max(...lines.map(l=>l.w));if(mw>maxW)lines=mk(base*maxW/mw);
+    }
+  }
   lines=lines.filter(l=>l.w>0);
   const gap=t.gap*base;
   const capH=l=>l.h*0.74;
@@ -273,7 +281,7 @@ function validarSetor(raw,lista,estrito){
   if(!s)return{ok:false,erro:'Digite o nome do seu setor.'};
   if(/[^\p{L}\p{N}\s.'’()-]/u.test(s))return{ok:false,erro:'Use apenas letras, números e espaços — sem emojis ou símbolos.'};
   if(s.length<3)return{ok:false,erro:'Nome muito curto. Escreva o nome completo do setor.'};
-  if(s.length>40)return{ok:false,erro:'Nome muito longo (máximo 40 caracteres).'};
+  if(s.length>60)return{ok:false,erro:'Nome muito longo (máximo 60 caracteres).'};
   const avisos=[];
   if(lista&&lista.length){
     const n=normTxt(s),ex=lista.find(x=>normTxt(x)===n);
