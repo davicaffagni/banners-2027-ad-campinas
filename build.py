@@ -17,7 +17,8 @@ ASSETS = {
     'gilroyXB': data_url('Gilroy-ExtraBold.otf'), 'gilroyL': data_url('Gilroy-Light.otf'),
     'garaI': data_url('EBGaramond-Italic.woff2'),  # EB Garamond (licença livre OFL) nos títulos do portal
 }
-ARTS = {'telao': 'telao-1920x1080.jpg', 'feed': 'feed-1080x1440.jpg', 'stories': 'stories-1080x1920.jpg'}
+ARTS = {'telao': 'telao-1920x1080.jpg', 'feed': 'feed-1080x1440.jpg', 'stories': 'stories-1080x1920.jpg',
+        'youtube': 'youtube-2560x1440.jpg', 'facebook': 'facebook-1640x856.jpg', 'perfil': 'perfil-1080x1080.jpg'}
 
 # Padrão: texto "AD CAMPINAS - Setor" em Gilroy ExtraBold nas áreas livres de cada arte;
 # logo da AD Campinas (quando enviada) no lugar onde ficava a logo antiga, já removida das artes.
@@ -25,6 +26,10 @@ POS = {
     'telao':   {'x': .5, 'y': .062, 'size': .044, 'maxW': .62, 'align': 'center', 'logo': {'on': True, 'x': .5, 'y': .8926, 'size': .09}},
     'feed':    {'x': .5, 'y': .835, 'size': .036, 'maxW': .84, 'align': 'center', 'logo': {'on': True, 'x': .5, 'y': .717, 'size': .058}},
     'stories': {'x': .5, 'y': .735, 'size': .027, 'maxW': .84, 'align': 'center', 'logo': {'on': True, 'x': .5, 'y': .6297, 'size': .042}},
+    # Capas: bloco central da arte reduzido para abrir espaço ao nome dentro da área visível (YouTube 2560×423, Facebook 1640×624)
+    'youtube':  {'x': .4986, 'y': .384, 'size': .022, 'maxW': .30, 'align': 'center', 'logo': {'on': True, 'x': .4986, 'y': .6222, 'size': .046}},
+    'facebook': {'x': .529, 'y': .196, 'size': .035, 'maxW': .50, 'align': 'center', 'logo': {'on': True, 'x': .5291, 'y': .8385, 'size': .075}},
+    'perfil':   {'x': .5046, 'y': .715, 'size': .045, 'maxW': .44, 'align': 'center', 'logo': {'on': True, 'x': .5046, 'y': .43, 'size': .36}},
 }
 DEFAULTS = {
     'logo': data_url('logo-adcampinas.png'), 'titulo': '2027 · Ano do Aperfeiçoamento — AD Campinas', 'incluirSede': True, 'estrito': True,

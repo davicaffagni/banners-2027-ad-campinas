@@ -170,8 +170,28 @@
 const FORMATS=[
   {id:'telao',nome:'Telão',desc:'16:9 · 1920×1080',w:1920,h:1080},
   {id:'feed',nome:'Feed',desc:'3:4 · 1080×1440',w:1080,h:1440},
-  {id:'stories',nome:'Stories / Status',desc:'9:16 · 1080×1920',w:1080,h:1920}
+  {id:'stories',nome:'Stories / Status',desc:'9:16 · 1080×1920',w:1080,h:1920},
+  {id:'youtube',nome:'Capa do YouTube',desc:'2560×1440',w:2560,h:1440,grupo:'capas'},
+  {id:'facebook',nome:'Capa do Facebook',desc:'1640×856',w:1640,h:856,grupo:'capas'},
+  {id:'perfil',nome:'Foto de perfil',desc:'1:1 · 1080×1080',w:1080,h:1080,grupo:'capas'}
 ];
+// Arquivo de impressão do designer: 50,80 × 28,58 cm (1440 × 810,14 pt). Gerado a partir do telão a 240 dpi.
+const IMPRESSAO={id:'impressao',nome:'Impressão',w:4800,h:2700,ptW:1440,ptH:810.142};
+function makePdf(jpg,w,h,ptW,ptH){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;};
+  const obj=(n,body)=>{offs[n]=len;put(n+' 0 obj\n');body();put('\nendobj\n');};
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const cont=`q ${ptW} 0 0 ${ptH} 0 0 cm /Im0 Do Q`;
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>put('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(3,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);put(jpg);put('\nendstream');});
+  obj(5,()=>put(`<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`));
+  const x=len;put('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)put(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+  put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
 const GOOGLE_FONTS={'Montserrat':'wght@400;500;600;700;800;900','Bebas Neue':'','Anton':'','Oswald':'wght@400;500;600;700','Poppins':'wght@400;500;600;700;800;900','Archivo Black':'','League Spartan':'wght@400;500;600;700;800;900','Playfair Display':'wght@400;500;600;700;800;900','Cinzel':'wght@400;500;600;700;800;900'};
 const _fontsOk=new Set();
 async function aplicarFonte(t){
@@ -400,9 +420,17 @@ textarea::placeholder{color:#d5bba6;font-weight:300}
 .demo-tag{display:table;margin:0 auto 18px;background:rgba(64,25,2,.88);color:#F6D27A;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:7px 16px;border-radius:99px}
 .row-tv{display:flex;justify-content:center;margin-bottom:40px}
 .row-ph{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;align-items:flex-end}
+.cv-t{text-align:center;margin:54px 0 18px}.cv-t h4{font-family:"EB Garamond",serif;font-style:italic;font-weight:400;font-size:30px;color:var(--ink);margin:4px 0 0}
+.row-cv{display:grid;grid-template-columns:1fr 1fr;gap:30px 30px;align-items:end}
+.cv .dev{padding:8px;border-radius:14px}.cv .dev canvas{border-radius:6px}
+.cv.round{grid-column:1/-1;width:260px;justify-self:center}.cv.round .dev{border-radius:50%;padding:8px}.cv.round .dev canvas{border-radius:50%}
+.cv figcaption{margin-top:14px}
+figcaption .bts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mini.alt{background:transparent;color:var(--brown);box-shadow:inset 0 0 0 1.5px var(--brown)}.mini.alt:hover{background:var(--brown);color:#fff}
+@media (max-width:760px){.row-cv{grid-template-columns:1fr}.cv.round{width:220px}}
 figure{margin:0;display:flex;flex-direction:column;align-items:center;animation:in .5s ease both}
 canvas{display:block;width:100%;height:auto}
-.dev{position:relative;width:100%;background:linear-gradient(160deg,#3a1a07,#160800);box-shadow:0 28px 50px rgba(64,25,2,.32),inset 0 0 0 1px rgba(246,210,122,.35)}
+.dev{position:relative;width:100%;line-height:0;background:linear-gradient(160deg,#3a1a07,#160800);box-shadow:0 28px 50px rgba(64,25,2,.32),inset 0 0 0 1px rgba(246,210,122,.35)}
 .tv{width:min(100%,660px)}
 .tv .dev{padding:12px 12px 16px;border-radius:16px}
 .tv .dev canvas{border-radius:4px}
@@ -478,8 +506,9 @@ footer .oline{width:120px;margin:0 auto 16px}
   const baixarPNGs=async fs=>{for(const x of fs){baixar(x,x.name);await new Promise(r=>setTimeout(r,700));}};
   const mk=(f,kind)=>{
     const el=document.createElement('figure');el.className=kind+(f.h/f.w>1.6?' tall':'');
-    el.innerHTML=`<div class="dev"><canvas></canvas></div><figcaption><div><b>${f.nome}</b><small>${f.desc}</small></div><button class="mini" disabled>Baixar</button></figcaption>`;
+    el.innerHTML=`<div class="dev"><canvas></canvas></div><figcaption><div><b>${f.nome}</b><small>${f.desc}</small></div><div class="bts"><button class="mini" disabled>Baixar</button>${f.id==='telao'?'<button class="mini alt pdf" disabled title="50,80 × 28,58 cm · 240 dpi">PDF gráfica</button>':''}</div></figcaption>`;
     cans[f.id]=el.querySelector('canvas');const b=el.querySelector('button');btns.push(b);
+    const pb=el.querySelector('.pdf');if(pb){btns.push(pb);pb.onclick=()=>gerarPdf(pb);}
     b.onclick=async()=>{
       if(!nomes)return;const name=nomeArquivo(t,nomes[sel],f);
       if(SHARE){const bl=blobs[f.id]||await toBlob(cans[f.id]);if(await compartilhar([arq(bl,name)]))return;}
@@ -487,9 +516,17 @@ footer .oline{width:120px;margin:0 auto 16px}
     };
     return el;
   };
-  const tv=fmts.filter(f=>f.w>f.h),ph=fmts.filter(f=>f.w<=f.h);
+  const tv=fmts.filter(f=>!f.grupo&&f.w>f.h),ph=fmts.filter(f=>!f.grupo&&f.w<=f.h),cv=fmts.filter(f=>f.grupo==='capas');
+  const gerarPdf=async pb=>{
+    if(!nomes)return;const txt=pb.textContent;pb.disabled=true;pb.textContent='Gerando PDF…';
+    const c=document.createElement('canvas');drawBanner(c,imgs.telao,IMPRESSAO,STATE.formats.telao.cfg,t,nomes[sel],LOGO);
+    const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));const jpg=new Uint8Array(await jb.arrayBuffer());
+    baixar(makePdf(jpg,c.width,c.height,IMPRESSAO.ptW,IMPRESSAO.ptH),slug(t.prefixo+' '+(nomes[sel]||'SEDE'))+'_impressao-50x28cm.pdf');
+    pb.textContent='✓ PDF pronto';setTimeout(()=>{pb.textContent=txt;pb.disabled=!nomes;},2200);
+  };
   if(tv.length){const r=document.createElement('div');r.className='row-tv';tv.forEach(f=>r.appendChild(mk(f,'tv')));stage.appendChild(r);}
   if(ph.length){const r=document.createElement('div');r.className='row-ph';ph.forEach(f=>r.appendChild(mk(f,'phone')));stage.appendChild(r);}
+  if(cv.length){stage.insertAdjacentHTML('beforeend','<div class="cv-t"><div class="kick">Para as páginas do setor</div><h4>Capas e foto de perfil</h4></div>');const r=document.createElement('div');r.className='row-cv';cv.forEach(f=>r.appendChild(mk(f,'cv'+(f.w===f.h?' round':''))));stage.appendChild(r);}
   if(!fmts.length)stage.insertAdjacentHTML('beforeend','<div class="empty">Nenhuma arte disponível neste portal.</div>');
   const linhas=()=>inp.value.split('\n').map(s=>s.trim()).filter(Boolean);
   const exemplo=()=>{const l=linhas()[0];if(!l)return 'Seu Setor';const r=validarSetor(l,STATE.setores,false);return r.ok?r.nome:'Seu Setor';};
@@ -573,7 +610,7 @@ footer .oline{width:120px;margin:0 auto 16px}
 
 <!-- ===== Editor ===== -->
 <script>
-const DB={_db:null,open(){return this._db||(this._db=new Promise((r,j)=>{const q=indexedDB.open('banners2027-v4',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error);}));},
+const DB={_db:null,open(){return this._db||(this._db=new Promise((r,j)=>{const q=indexedDB.open('banners2027-v5',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error);}));},
   async get(k){try{const db=await this.open();return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});}catch(e){return null;}},
   async set(k,v){try{const db=await this.open();return await new Promise(r=>{const x=db.transaction('kv','readwrite');x.objectStore('kv').put(v,k);x.oncomplete=r;x.onerror=r;});}catch(e){}}};
 
