@@ -1,0 +1,8 @@
+# Arquivos originais baixados do Drive (ficam fora do repositório)
+drive/*
+!drive/web/
+# Arquivos de fonte não são redistribuídos (a licença da Gilroy proíbe; Apple Garamond é da Apple).
+# As fontes só vão embutidas nas páginas para uso via @font-face.
+drive/web/*.otf
+drive/web/*.ttf
+__pycache__/

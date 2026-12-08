@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de Banners 2027 — Setores</title>
+<style>
+  :root{--bg:#f8f0e8;--card:#fff;--ink:#401902;--mut:#7a5a45;--line:#ecdccd;--acc:#8C3604;--acc2:#a5470f}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:linear-gradient(90deg,#401902,#8C3604);color:#fff;border-bottom:3px solid #F2B90F}
+  header h1{font-size:19px;margin:0;font-weight:600;font-family:"Apple Garamond",Garamond,Georgia,serif;font-style:italic}
+  header h1 b{font-family:system-ui,"Segoe UI",sans-serif;font-style:normal;font-weight:800;color:#F2B90F;margin-right:6px}
+  header span{color:#F2D5C4;font-size:13px}
+  .app{display:grid;grid-template-columns:380px 1fr;height:calc(100vh - 48px)}
+  aside{overflow:auto;padding:14px;border-right:1px solid var(--line);background:#faf9f6}
+  main{overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+  section h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;margin:0 0 10px;color:var(--acc)}
+  .hint{color:var(--mut);font-size:12px;margin:0 0 10px}
+  label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+  input[type=text],select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}
+  textarea{min-height:150px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+  input[type=range]{width:100%}
+  input[type=color]{width:42px;height:30px;border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff}
+  .row{display:flex;gap:10px;align-items:center}
+  .row>*{flex:1}
+  .chk{display:flex;align-items:center;gap:7px;margin-top:8px;color:var(--ink);font-size:13px}
+  .chk input{margin:0}
+  .fmt{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+  .fmt:first-of-type{border-top:0}
+  .fmt .th{width:64px;height:40px;border-radius:5px;background:#eee center/cover no-repeat;border:1px solid var(--line);flex:none}
+  .fmt .nm{flex:1;font-weight:600;font-size:13px}
+  .fmt .nm small{display:block;font-weight:400;color:var(--mut)}
+  button,.btn{font:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 11px;cursor:pointer;color:var(--ink)}
+  button:hover{border-color:#bbb}
+  button.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+  button.pri:hover{background:var(--acc2)}
+  button.sm{padding:4px 8px;font-size:12px}
+  .val{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .stage{flex:1;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#f1e4d6 0 25%,#f8efe6 0 50%) 0 0/22px 22px;border-radius:10px;border:1px solid var(--line);padding:14px;min-height:300px}
+  #preview{max-width:100%;max-height:calc(100vh - 230px);box-shadow:0 8px 30px rgba(0,0,0,.18);cursor:move;touch-action:none}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .bar select{width:auto;min-width:220px}
+  .stat{color:var(--mut);font-size:12px}
+  #msg{position:fixed;bottom:18px;right:18px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none}
+  #msg.on{opacity:1}
+  @media (max-width:900px){.app{grid-template-columns:1fr;height:auto}aside{border-right:0}}
+</style>
+</head>
+<body>
+<header><h1><b>2027</b>Ano do Aperfeiçoamento</h1><span>Gerador de banners por setor · AD Campinas</span></header>
+
+<div class="app">
+<aside>
+  <section>
+    <h2>1. Artes base</h2>
+    <p class="hint">Envie a arte do tema 2027 em cada formato que você usa. O ideal é a versão <b>limpa, sem o nome da igreja</b> — o portal escreve “AD CAMPINAS - Nome do Setor”. Formatos sem arte são ignorados.</p>
+    <div id="fmtList"></div>
+  </section>
+
+  <section>
+    <h2>2. Tipografia</h2>
+    <label>Padrão do texto (fixo)</label>
+    <div style="padding:8px 10px;border:1px dashed var(--line);border-radius:7px;background:#faf9f6;font-weight:600">AD CAMPINAS - <span style="color:var(--acc)">Nome do Setor</span></div>
+    <label>Fonte</label>
+    <select id="fontSel"></select>
+    <div id="fontUp" style="margin-top:6px">
+      <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2">
+      <p class="hint" style="margin:4px 0 0">Use o mesmo arquivo de fonte do banner principal (.ttf / .otf).</p>
+    </div>
+    <label>Peso</label>
+    <select data-k="weight"><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Extra Bold</option><option value="900">Black</option></select>
+    <div class="row">
+      <div><label>Cor “AD CAMPINAS”</label><input type="color" data-k="color"></div>
+      <div><label>Cor do setor</label><input type="color" data-k="colorSetor"></div>
+    </div>
+    <label>Espaçamento entre letras <span class="val" data-v="spacing"></span></label>
+    <input type="range" min="-0.05" max="0.4" step="0.005" data-k="spacing">
+    <label class="chk"><input type="checkbox" data-k="upper"> Nome do setor em MAIÚSCULAS</label>
+    <label class="chk"><input type="checkbox" data-k="italic"> Itálico</label>
+    <label class="chk"><input type="checkbox" data-k="shadow"> Sombra suave</label>
+    <label class="chk"><input type="checkbox" data-k="box"> Tarja atrás do texto (cobre o nome antigo)</label>
+    <div class="row" id="boxOpts">
+      <div><label>Cor da tarja</label><input type="color" data-k="boxColor"></div>
+      <div><label>Margem <span class="val" data-v="boxPad"></span></label><input type="range" min="0" max="1" step="0.01" data-k="boxPad"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Posição <span id="posFmt" style="color:var(--mut);text-transform:none;letter-spacing:0"></span></h2>
+    <p class="hint">Cada formato tem sua própria posição. Arraste o texto direto na prévia.</p>
+    <label>Tamanho <span class="val" data-fv="size"></span></label>
+    <input type="range" min="0.015" max="0.25" step="0.001" data-f="size">
+    <label>Largura máxima (nomes longos encolhem) <span class="val" data-fv="maxW"></span></label>
+    <input type="range" min="0.2" max="1" step="0.01" data-f="maxW">
+    <div class="row">
+      <div><label>Horizontal <span class="val" data-fv="x"></span></label><input type="range" min="0" max="1" step="0.001" data-f="x"></div>
+      <div><label>Vertical <span class="val" data-fv="y"></span></label><input type="range" min="0" max="1" step="0.001" data-f="y"></div>
+    </div>
+    <label>Alinhamento</label>
+    <select data-f="align"><option value="center">Centralizado</option><option value="left">À esquerda</option><option value="right">À direita</option></select>
+    <button class="sm" id="copyPos" style="margin-top:10px">Copiar esta posição para os outros formatos</button>
+  </section>
+
+  <section>
+    <h2>Logo AD Campinas <span style="color:var(--mut);text-transform:none;letter-spacing:0" id="posFmt2"></span></h2>
+    <p class="hint">A arte original traz a logo da CONEMAD no rodapé. Ela é apagada e a logo da AD Campinas entra no lugar. A logo também aparece no topo do portal.</p>
+    <div class="fmt" style="border:0;padding:0 0 6px"><div class="th" id="logoTh" style="background-size:contain;background-color:#fff"></div>
+      <label class="btn sm" id="logoLbl" style="margin:0;color:var(--ink);font-size:12px;padding:4px 8px">Enviar logo (PNG)<input type="file" id="logoFile" accept="image/png,image/webp,image/svg+xml" hidden></label>
+      <button class="sm" id="logoRm" title="Remover">✕</button></div>
+    <label class="chk"><input type="checkbox" data-p="cov.on"> Apagar a logo antiga (CONEMAD)</label>
+    <div class="row"><div><label>Largura <span class="val" data-pv="cov.w"></span></label><input type="range" min=".02" max=".5" step=".002" data-p="cov.w"></div>
+      <div><label>Altura <span class="val" data-pv="cov.h"></span></label><input type="range" min=".02" max=".5" step=".002" data-p="cov.h"></div></div>
+    <div class="row"><div><label>Horizontal <span class="val" data-pv="cov.x"></span></label><input type="range" min="0" max="1" step=".001" data-p="cov.x"></div>
+      <div><label>Vertical <span class="val" data-pv="cov.y"></span></label><input type="range" min="0" max="1" step=".001" data-p="cov.y"></div></div>
+    <label class="chk" style="margin-top:14px"><input type="checkbox" data-p="logo.on"> Mostrar a logo AD Campinas</label>
+    <label>Tamanho <span class="val" data-pv="logo.size"></span></label><input type="range" min=".02" max=".35" step=".002" data-p="logo.size">
+    <div class="row"><div><label>Horizontal <span class="val" data-pv="logo.x"></span></label><input type="range" min="0" max="1" step=".001" data-p="logo.x"></div>
+      <div><label>Vertical <span class="val" data-pv="logo.y"></span></label><input type="range" min="0" max="1" step=".001" data-p="logo.y"></div></div>
+  </section>
+
+  <section>
+    <h2>4. Setores oficiais (validação)</h2>
+    <p class="hint">No portal, o líder digita os nomes. Esta lista serve para conferir: corrige acentos e maiúsculas para a grafia oficial e sugere o nome certo quando houver erro de digitação. Um setor por linha. Deixe vazia para só padronizar o texto.</p>
+    <textarea id="setores" spellcheck="false"></textarea>
+    <label class="chk"><input type="checkbox" data-k2="estrito"> Aceitar somente setores desta lista</label>
+    <label class="chk"><input type="checkbox" data-k2="incluirSede"> Permitir baixar a versão da Sede (só “AD CAMPINAS”)</label>
+    <label>Testar a conferência (como o líder digitaria)</label>
+    <div class="row"><input type="text" id="tstIn" placeholder="ex.: vila roza"><button class="sm" id="tstBtn" style="flex:none">Conferir</button></div>
+    <div id="tstOut" class="hint" style="margin:6px 0 0"></div>
+  </section>
+
+  <section>
+    <h2>5. Publicar</h2>
+    <label>Título do portal</label>
+    <input type="text" data-k2="titulo">
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+      <button class="pri" id="zipAll">Baixar TODOS os banners (.zip)</button>
+      <button id="mkPortal">Gerar portal para os setores (.html)</button>
+      <p class="hint" style="margin:0">O portal é um arquivo único com as artes e a fonte embutidas. Envie para os líderes (WhatsApp, Drive, site): eles digitam um ou vários setores, o portal confere os nomes e libera o download.</p>
+      <div class="row" style="margin-top:6px">
+        <button class="sm" id="expCfg">Exportar configuração</button>
+        <label class="btn sm" style="margin:0;text-align:center;color:var(--ink);font-size:12px;padding:4px 8px">Importar<input type="file" id="impCfg" accept=".json" hidden></label>
+      </div>
+    </div>
+  </section>
+</aside>
+
+<main>
+  <div class="bar">
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="bar">
+    <select id="prevSetor"></select>
+    <button id="dlOne">Baixar esta imagem</button>
+    <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--mut)">Arrastar:
+      <select id="dragT" style="width:auto"><option value="texto">Texto</option><option value="logo">Logo AD Campinas</option><option value="cov">Área apagada</option></select></label>
+    <span class="stat" id="stat"></span>
+  </div>
+  <div class="stage"><canvas id="preview"></canvas></div>
+</main>
+</div>
+<div id="msg"></div>
+
+<!-- ===== Núcleo compartilhado (também vai embutido no portal gerado) ===== -->
+<script id="core">
+const FORMATS=[
+  {id:'telao',nome:'Telão',desc:'16:9 · 1920×1080',w:1920,h:1080},
+  {id:'feed',nome:'Feed',desc:'3:4 · 1080×1440',w:1080,h:1440},
+  {id:'stories',nome:'Stories / Status',desc:'9:16 · 1080×1920',w:1080,h:1920}
+];
+const GOOGLE_FONTS={'Montserrat':'wght@400;500;600;700;800;900','Bebas Neue':'','Anton':'','Oswald':'wght@400;500;600;700','Poppins':'wght@400;500;600;700;800;900','Archivo Black':'','League Spartan':'wght@400;500;600;700;800;900','Playfair Display':'wght@400;500;600;700;800;900','Cinzel':'wght@400;500;600;700;800;900'};
+const _fontsOk=new Set();
+async function aplicarFonte(t){
+  const key=t.fontSrc+'|'+t.family+'|'+t.weight+'|'+t.italic+'|'+(t.fontData?t.fontData.length:0);
+  if(_fontsOk.has(key))return;
+  try{
+    if(t.fontSrc==='upload'&&t.fontData){
+      const ff=new FontFace(t.family,`url(${t.fontData})`);await ff.load();document.fonts.add(ff);
+    }else if(t.fontSrc==='google'){
+      const spec=GOOGLE_FONTS[t.family]||'';
+      const href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(t.family).replace(/%20/g,'+')+(spec?':'+spec:'')+'&display=block';
+      if(!document.querySelector(`link[href="${href}"]`)){
+        await new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href=href;l.onload=l.onerror=r;document.head.appendChild(l);});
+      }
+      await document.fonts.load(`${t.italic?'italic ':''}${t.weight} 40px "${t.family}"`);
+    }
+  }catch(e){console.warn('Fonte não carregou',e)}
+  await document.fonts.ready;_fontsOk.add(key);
+}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
+function slug(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toUpperCase()||'BANNER';}
+function nomeArquivo(t,setor,f){return slug((t.prefixo||'')+' '+(setor||'SEDE'))+'_'+f.id+'.png';}
+function canvasBytes(c){return new Promise(r=>c.toBlob(b=>b.arrayBuffer().then(a=>r(new Uint8Array(a))),'image/png'));}
+function baixar(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);}
+
+function drawBanner(canvas,img,f,cfg,t,setor,logo){
+  canvas.width=f.w;canvas.height=f.h;
+  const ctx=canvas.getContext('2d');
+  if(img){const s=Math.max(f.w/img.width,f.h/img.height),dw=img.width*s,dh=img.height*s;ctx.drawImage(img,(f.w-dw)/2,(f.h-dh)/2,dw,dh);}
+  else{ctx.fillStyle='#2a2622';ctx.fillRect(0,0,f.w,f.h);ctx.fillStyle='#8a8378';ctx.font=`600 ${f.h*.03}px system-ui`;ctx.textAlign='center';ctx.fillText('Envie a arte base deste formato',f.w/2,f.h*.12);ctx.textAlign='left';}
+  if(img&&cfg.cov&&cfg.cov.on)cobrir(ctx,f,cfg.cov);
+  if(logo&&cfg.logo&&cfg.logo.on){const L=cfg.logo,h=L.size*f.h,w=h*logo.width/logo.height;ctx.drawImage(logo,L.x*f.w-w/2,L.y*f.h-h/2,w,h);}
+  return drawText(ctx,f,cfg,t,setor);
+}
+/* Apaga uma área (ex.: logo antiga) com a cor do fundo ao redor, bordas suaves */
+function cobrir(ctx,f,c){
+  const cx=c.x*f.w,cy=c.y*f.h,rw=c.w*f.w/2,rh=c.h*f.h/2;
+  const pts=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2;pts.push([cx+Math.cos(a)*rw*1.12,cy+Math.sin(a)*rh*1.12]);}
+  let r=0,g=0,b=0,n=0;
+  for(const[x,y]of pts){if(x<0||y<0||x>=f.w||y>=f.h)continue;const d=ctx.getImageData(x|0,y|0,1,1).data;r+=d[0];g+=d[1];b+=d[2];n++;}
+  if(!n)return;r=r/n|0;g=g/n|0;b=b/n|0;
+  ctx.save();ctx.translate(cx,cy);ctx.scale(rw,rh);
+  const gr=ctx.createRadialGradient(0,0,0,0,0,1);
+  gr.addColorStop(0,`rgba(${r},${g},${b},1)`);gr.addColorStop(.78,`rgba(${r},${g},${b},1)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function drawText(ctx,f,cfg,t,setor){
+  const up=s=>t.upper?s.toLocaleUpperCase('pt-BR'):s;
+  const pre=up((t.prefixo||'').trim()),sec=up((setor||'').trim());
+  const fontStr=sz=>`${t.italic?'italic ':''}${t.weight} ${sz}px "${t.family}", sans-serif`;
+  const hasLS='letterSpacing' in ctx;
+  const setF=sz=>{ctx.font=fontStr(sz);if(hasLS)ctx.letterSpacing=(t.spacing*sz)+'px';};
+  const meas=(txt,sz)=>{setF(sz);let w=ctx.measureText(txt).width;if(hasLS&&txt)w-=t.spacing*sz;return w;};
+  const base=cfg.size*f.h,maxW=cfg.maxW*f.w;
+  const fit=(runs)=>{ // runs:[{t,c,k}] k = multiplicador
+    const mk=sz=>{const r=runs.map(x=>({t:x.t,c:x.c,sz:sz*x.k,w:meas(x.t,sz*x.k)}));return{runs:r,w:r.reduce((a,b)=>a+b.w,0),h:Math.max(...r.map(x=>x.sz))};};
+    let L=mk(base);if(L.w>maxW)L=mk(base*maxW/L.w);return L;
+  };
+  // Padrão fixo: "AD CAMPINAS - Nome do Setor" (Sede = só "AD CAMPINAS")
+  let lines;
+  if(!sec)lines=[fit([{t:pre,c:t.color,k:1}])];
+  else lines=[fit([{t:pre+' - ',c:t.color,k:1},{t:sec,c:t.colorSetor,k:1}])];
+  lines=lines.filter(l=>l.w>0);
+  const gap=t.gap*base;
+  const capH=l=>l.h*0.74;
+  const totH=lines.reduce((a,l)=>a+capH(l),0)+gap*(lines.length-1);
+  const cx=cfg.x*f.w,cy=cfg.y*f.h;
+  const bw=Math.max(...lines.map(l=>l.w),0);
+  const bx=cfg.align==='left'?cx:cfg.align==='right'?cx-bw:cx-bw/2;
+  const by=cy-totH/2;
+  if(t.box&&lines.length){
+    const p=t.boxPad*base;
+    ctx.fillStyle=t.boxColor;ctx.fillRect(bx-p,by-p,bw+2*p,totH+2*p);
+  }
+  ctx.save();
+  if(t.shadow){ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=base*.12;ctx.shadowOffsetY=base*.05;}
+  ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  let y=by;
+  for(const l of lines){
+    y+=capH(l);
+    let x=cfg.align==='left'?cx:cfg.align==='right'?cx-l.w:cx-l.w/2;
+    for(const r of l.runs){setF(r.sz);ctx.fillStyle=r.c;ctx.fillText(r.t,x,y);x+=r.w+(hasLS&&r.t?t.spacing*r.sz:0);}
+    y+=gap;
+  }
+  ctx.restore();
+  if(hasLS)ctx.letterSpacing='0px';
+  return{x:bx,y:by,w:bw,h:totH};
+}
+
+/* Validação do nome digitado pelo líder */
+const _MIN=['de','da','do','das','dos','e','di','du'];
+function normTxt(s){return(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+function capitalizar(s){return s.toLocaleLowerCase('pt-BR').split(' ').map((w,i)=>i>0&&_MIN.includes(w)?w:/^(ii|iii|iv|vi|vii|viii|ix)$/.test(w)?w.toUpperCase():w.charAt(0).toLocaleUpperCase('pt-BR')+w.slice(1)).join(' ');}
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+function validarSetor(raw,lista,estrito){
+  let s=(raw||'').replace(/\s+/g,' ').trim();
+  // remove o que o padrão já coloca: "AD Campinas -", "Setor", "Congregação"
+  s=s.replace(/^a\.?\s*d\.?\s*campinas\s*[-–—:]?\s*/i,'').replace(/^(setor|congrega[cç][aã]o)\s*[-–—:]?\s*/i,'').replace(/^[-–—:.\s]+|[-–—:.\s]+$/g,'');
+  if(!s)return{ok:false,erro:'Digite o nome do seu setor.'};
+  if(/[^\p{L}\p{N}\s.'’()-]/u.test(s))return{ok:false,erro:'Use apenas letras, números e espaços — sem emojis ou símbolos.'};
+  if(s.length<3)return{ok:false,erro:'Nome muito curto. Escreva o nome completo do setor.'};
+  if(s.length>40)return{ok:false,erro:'Nome muito longo (máximo 40 caracteres).'};
+  const avisos=[];
+  if(lista&&lista.length){
+    const n=normTxt(s),ex=lista.find(x=>normTxt(x)===n);
+    if(ex){if(ex!==s)avisos.push('Ajustado para a grafia oficial.');return{ok:true,nome:ex,avisos};}
+    const tol=Math.max(2,Math.round(n.length*.3));
+    const sug=lista.map(x=>({x,d:lev(normTxt(x),n)})).filter(c=>c.d<=tol).sort((a,b)=>a.d-b.d).map(c=>c.x);
+    lista.forEach(x=>{const nx=normTxt(x);if(!sug.includes(x)&&n.length>=4&&(nx.includes(n)||n.includes(nx)))sug.push(x);});
+    if(estrito)return{ok:false,erro:sug.length?'Nome não encontrado. Você quis dizer:':'Este setor não está na lista oficial. Confira com a secretaria.',sugestoes:sug.slice(0,4)};
+    avisos.push('Este nome não está na lista oficial — confira a grafia.');
+  }
+  let nome=s;
+  if(s===s.toLowerCase()||s===s.toUpperCase()){nome=capitalizar(s);if(nome!==s)avisos.push('Ajustamos as maiúsculas e minúsculas.');}
+  return{ok:true,nome,avisos};
+}
+
+/* ZIP sem compressão (PNG já é comprimido) */
+const _CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=_CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,f.data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);
+    c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+sz;
+  }
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'});
+}
+</script>
+
+<!-- ===== Interface do portal gerado ===== -->
+<script type="text/plain" id="portal-css">
+@font-face{font-family:"Gilroy";font-weight:800;src:url({{gilroyXB}}) format("opentype")}
+@font-face{font-family:"Gilroy";font-weight:300;src:url({{gilroyL}}) format("opentype")}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400;src:url({{garaI}}) format("woff2")}
+:root{--ink:#401902;--brown:#8C3604;--gold:#F2B90F;--peach:#F2A35E;--cream:#F2D5C4;--mut:#8b6a55;--glass:rgba(255,255,255,.66);--edge:rgba(196,140,60,.28);
+  --ouro:url({{ouro}}) center/cover;--sans:"Gilroy",system-ui,"Segoe UI",sans-serif;--serif:"EB Garamond",Garamond,Georgia,serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:300 15px/1.55 var(--sans);color:var(--ink);min-height:100vh;
+  background:linear-gradient(rgba(252,246,240,.35),rgba(252,246,240,.55)),url({{fundo}}) center top/cover fixed,#f6e7da}
+b,strong{font-weight:800}
+button{font:inherit;cursor:pointer}
+.oline{height:2px;background:var(--ouro);border-radius:2px}
+/* ---------- HERO ---------- */
+.hero{text-align:center;padding:46px 20px 30px;position:relative}
+.brand{display:flex;align-items:center;justify-content:center;gap:16px;font-weight:800;letter-spacing:.45em;font-size:12px;color:var(--brown);text-transform:uppercase}
+.hero .brand .oline{width:70px;margin:0;flex:none}.brand{white-space:nowrap}
+.hero-logo{display:block;margin:0 auto 14px;height:92px;width:auto;filter:drop-shadow(0 8px 18px rgba(140,54,4,.25))}
+.gems{position:relative;width:min(700px,92%);margin:22px auto 0}
+.gems img{width:100%;display:block;-webkit-box-reflect:below -2px linear-gradient(transparent 62%,rgba(255,255,255,.28));animation:float 7s ease-in-out infinite}
+.gems::after{content:"";position:absolute;right:4%;top:-6%;width:26%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.75),rgba(255,214,120,.25) 40%,transparent 70%);mix-blend-mode:screen;animation:glow 4s ease-in-out infinite;pointer-events:none}
+.tema{display:block;width:min(600px,88%);margin:8px auto 0;filter:drop-shadow(0 2px 0 rgba(255,255,255,.5))}
+.hero .oline{width:min(720px,80%);margin:22px auto 16px}
+.tag{margin:0;font-weight:800;font-size:13.5px;letter-spacing:.1em;color:var(--brown);text-transform:uppercase}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes glow{50%{opacity:.55;transform:scale(.92)}}
+/* ---------- PASSOS ---------- */
+.steps{list-style:none;display:flex;margin:26px auto 0;padding:6px;max-width:780px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--edge);border-radius:999px;box-shadow:0 18px 40px rgba(140,54,4,.12)}
+.steps li{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#b0907a;border-radius:99px;transition:.35s}
+.steps i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.8);border:1px solid var(--edge);transition:.35s}
+.steps li.on{color:var(--ink);background:rgba(255,255,255,.75)}
+.steps li.on i{background:var(--ouro);border-color:transparent;color:var(--ink);box-shadow:0 4px 12px rgba(200,140,20,.45)}
+.steps li.done{color:var(--brown)}.steps li.done i{background:var(--brown);border-color:var(--brown);color:#fff}
+.steps li.done i b{display:none}.steps li.done i::after{content:"✓"}
+/* ---------- APP ---------- */
+.app{max-width:1260px;margin:34px auto 0;padding:0 22px;display:grid;grid-template-columns:410px 1fr;gap:26px;align-items:start}
+.card{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);border-radius:26px;box-shadow:0 30px 60px rgba(140,54,4,.12),inset 0 1px 0 rgba(255,255,255,.7)}
+.panel{position:sticky;top:18px;padding:28px}
+.kick{font-size:11px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--peach)}
+.panel h2,.bar h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:38px;line-height:1;margin:6px 0 0;color:var(--ink)}
+.help{color:var(--mut);font-size:14px;margin:10px 0 18px}.help b{color:var(--brown)}
+.ta{position:relative;border-radius:16px;background:rgba(255,255,255,.82);border:1px solid #ecd6c2;transition:.2s}
+.ta:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,185,15,.18)}
+.ta::before{content:"AD CAMPINAS -";position:absolute;left:18px;top:13px;font-size:10px;font-weight:800;letter-spacing:.22em;color:var(--peach)}
+textarea{width:100%;min-height:170px;border:0;background:transparent;resize:vertical;padding:32px 18px 14px;font:800 17px/1.75 var(--sans);color:var(--ink);outline:0}
+textarea::placeholder{color:#d5bba6;font-weight:300}
+.sw{display:flex;align-items:center;gap:10px;margin:16px 2px 20px;font-size:14px;cursor:pointer;user-select:none}
+.sw input{display:none}.tg{width:42px;height:24px;border-radius:99px;background:#ead7c6;position:relative;transition:.25s;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.25s}
+.sw input:checked+.tg{background:var(--brown)}.sw input:checked+.tg::after{left:21px}
+.btn{border:0;border-radius:16px;padding:17px 20px;width:100%;font-weight:800;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;transition:transform .15s,box-shadow .2s,filter .2s}
+.btn:active{transform:translateY(1px)}
+.gold{background:var(--ouro);color:var(--ink);box-shadow:0 12px 26px rgba(190,130,20,.35),inset 0 0 0 1px rgba(255,255,255,.45),inset 0 1px 0 rgba(255,255,255,.7);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.gold:hover{filter:brightness(1.06) saturate(1.05);box-shadow:0 16px 32px rgba(190,130,20,.45),inset 0 0 0 1px rgba(255,255,255,.45)}
+.dark{background:linear-gradient(180deg,#5b2607,var(--ink));color:#F6D27A;box-shadow:0 12px 26px rgba(64,25,2,.3)}
+.dark:hover{filter:brightness(1.12)}.btn:disabled{opacity:.65;cursor:wait}
+.res{display:none;margin-top:16px;border-radius:16px;padding:14px;font-size:14px;animation:in .3s ease;background:rgba(255,255,255,.75);border:1px solid #ecd6c2}
+.res.ok,.res.err{display:block}.res.ok{border-color:#cfe3c9}.res.err{border-color:#f0c9b8}
+.res>b{display:block;margin-bottom:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}.res.ok>b{color:#3d7a3a}.res.err>b{color:#b0461f}
+.lst{display:flex;flex-direction:column;gap:6px}
+.it{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:12px;padding:10px 12px;border:1px solid #f1e3d6}
+.it .ic{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;margin-top:1px}
+.it.ok .ic{background:#4a8a45}.it.no .ic{background:#c2562e}
+.it .tx{flex:1;min-width:0}.it .nm{font-weight:800;color:var(--ink)}.it small{display:block;color:var(--mut);font-size:12.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{border:1px solid #efcdb9;background:#fff;color:#a8431c;border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:800}
+.chips button:hover{background:var(--brown);border-color:var(--brown);color:#fff}.chips .rm{color:var(--mut);border-color:#eadccf;font-weight:300}
+.dl{display:none;margin-top:14px;text-align:center}.dl small{display:block;color:var(--mut);margin-top:8px;font-size:12.5px}
+/* ---------- VITRINE ---------- */
+.show{min-width:0;padding:26px 26px 30px}
+.bar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.bar h3{font-size:32px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--edge);background:rgba(255,255,255,.8);border-radius:99px;padding:8px 15px;font-size:12.5px;font-weight:800;color:var(--mut);transition:.2s}
+.chip:hover{color:var(--ink);border-color:var(--gold)}.chip.on{background:var(--ouro);color:var(--ink);border-color:transparent;box-shadow:0 6px 14px rgba(190,130,20,.3)}
+.stage{position:relative}
+.demo-tag{display:table;margin:0 auto 18px;background:rgba(64,25,2,.88);color:#F6D27A;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:7px 16px;border-radius:99px}
+.row-tv{display:flex;justify-content:center;margin-bottom:40px}
+.row-ph{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;align-items:flex-end}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;animation:in .5s ease both}
+canvas{display:block;width:100%;height:auto}
+.dev{position:relative;width:100%;background:linear-gradient(160deg,#3a1a07,#160800);box-shadow:0 28px 50px rgba(64,25,2,.32),inset 0 0 0 1px rgba(246,210,122,.35)}
+.tv{width:min(100%,660px)}
+.tv .dev{padding:12px 12px 16px;border-radius:16px}
+.tv .dev canvas{border-radius:4px}
+.tv .dev::after{content:"";position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);width:130px;height:28px;background:linear-gradient(#3a1a07,#160800);clip-path:polygon(40% 0,60% 0,82% 100%,18% 100%)}
+.tv figcaption{margin-top:40px}
+.phone{width:220px}.phone.tall{width:196px}
+.phone .dev{padding:9px;border-radius:32px}
+.phone .dev canvas{border-radius:24px}
+.phone .dev::before{content:"";position:absolute;top:16px;left:50%;transform:translateX(-50%);width:56px;height:15px;border-radius:99px;background:#160800;z-index:2}
+figcaption{margin-top:18px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.88);border:1px solid var(--edge);border-radius:99px;padding:6px 6px 6px 18px;box-shadow:0 8px 18px rgba(140,54,4,.08)}
+figcaption b{display:block;font-size:13px;line-height:1.2}figcaption small{display:block;color:var(--mut);font-size:11px}
+.mini{border:0;border-radius:99px;padding:9px 16px;font-weight:800;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;background:var(--brown);color:#fff;transition:.2s}
+.mini:hover{background:var(--ink)}.mini:disabled{background:#eadccf;color:#a88e7b;cursor:not-allowed}
+.stage.demo canvas{filter:saturate(.9) brightness(1.01)}
+.empty{text-align:center;color:var(--mut);padding:40px}
+footer{text-align:center;padding:56px 20px 44px;color:var(--mut);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+footer .oline{width:120px;margin:0 auto 16px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:1000px){.app{grid-template-columns:1fr}.panel{position:static}.steps{margin:22px 14px 0}.steps li span{display:none}}
+@media (max-width:560px){.phone{width:150px}.phone.tall{width:134px}.row-ph{gap:16px}.show{padding:20px 12px}figcaption{flex-direction:column;border-radius:16px;padding:8px;text-align:center}.panel h2{font-size:32px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</script>
+<script type="text/plain" id="portal-body">
+<header class="hero">
+  <div class="brand"><span class="oline"></span>AD Campinas<span class="oline"></span></div>
+  <div class="gems"><img src="{{pedras}}" alt=""></div>
+  <img class="tema" src="{{tema}}" alt="2027 — Ano do aperfeiçoamento · Efésios 4:13">
+  <div class="oline"></div>
+  <p class="tag">Lapidados por Deus, para refletir a sua glória!</p>
+  <ol class="steps"><li id="st1"><i><b>1</b></i><span>Digite</span></li><li id="st2"><i><b>2</b></i><span>Confira</span></li><li id="st3"><i><b>3</b></i><span>Baixe</span></li></ol>
+</header>
+<main class="app">
+  <section class="panel card">
+    <div class="kick">Banners oficiais 2027</div>
+    <h2>Seus setores</h2>
+    <p class="help">Escreva um nome por linha. O <b>AD CAMPINAS -</b> entra automaticamente, na fonte e na posição oficiais da arte.</p>
+    <div class="ta"><textarea id="setor" placeholder="Vila Rosa&#10;Jardim Aurélia" spellcheck="false"></textarea></div>
+    <label class="sw" id="sedeL"><input type="checkbox" id="sede"><span class="tg"></span>Incluir também a versão da Sede</label>
+    <button class="btn gold" id="ok">Conferir nomes</button>
+    <div class="res" id="res"></div>
+    <div class="dl" id="acts"><button class="btn dark" id="all">Baixar todos (.zip)</button><small id="cont"></small></div>
+  </section>
+  <section class="show card">
+    <div class="bar"><div><div class="kick">Prévia ao vivo</div><h3 id="ttl">Seu banner</h3></div><div class="tabs" id="tabs"></div></div>
+    <div class="stage demo" id="stage"><div class="demo-tag" id="demo">Exemplo · confira os nomes para liberar o download</div></div>
+  </section>
+</main>
+<footer><div class="oline"></div>AD Campinas · 2027 Ano do Aperfeiçoamento · Efésios 4:13</footer>
+</script>
+<script type="text/plain" id="portal-js">
+(async()=>{
+  document.title=STATE.titulo;
+  const $=id=>document.getElementById(id);
+  if(STATE.logo){const im=document.createElement('img');im.className='hero-logo';im.alt='AD Campinas';im.src=STATE.logo;document.querySelector('.brand').before(im);}
+  const t=STATE.typo;await aplicarFonte(t);
+  const imgs={};for(const f of FORMATS){const s=STATE.formats[f.id];if(s&&s.img)imgs[f.id]=await loadImg(s.img);}
+  const fmts=FORMATS.filter(f=>imgs[f.id]);const LOGO=STATE.logo?await loadImg(STATE.logo):null;
+  const inp=$('setor'),res=$('res'),acts=$('acts'),tabs=$('tabs'),stage=$('stage');
+  if(!STATE.incluirSede)$('sedeL').style.display='none';
+  const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const mostra=s=>t.prefixo+(s?' - '+(t.upper?s.toLocaleUpperCase('pt-BR'):s):'');
+  let nomes=null,sel=0;const cans={},btns=[];
+  const mk=(f,kind)=>{
+    const el=document.createElement('figure');el.className=kind+(f.h/f.w>1.6?' tall':'');
+    el.innerHTML=`<div class="dev"><canvas></canvas></div><figcaption><div><b>${f.nome}</b><small>${f.desc}</small></div><button class="mini" disabled>Baixar</button></figcaption>`;
+    cans[f.id]=el.querySelector('canvas');const b=el.querySelector('button');btns.push(b);
+    b.onclick=()=>{if(nomes)cans[f.id].toBlob(bl=>baixar(bl,nomeArquivo(t,nomes[sel],f)),'image/png');};
+    return el;
+  };
+  const tv=fmts.filter(f=>f.w>f.h),ph=fmts.filter(f=>f.w<=f.h);
+  if(tv.length){const r=document.createElement('div');r.className='row-tv';tv.forEach(f=>r.appendChild(mk(f,'tv')));stage.appendChild(r);}
+  if(ph.length){const r=document.createElement('div');r.className='row-ph';ph.forEach(f=>r.appendChild(mk(f,'phone')));stage.appendChild(r);}
+  if(!fmts.length)stage.insertAdjacentHTML('beforeend','<div class="empty">Nenhuma arte disponível neste portal.</div>');
+  const linhas=()=>inp.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const exemplo=()=>{const l=linhas()[0];if(!l)return 'Seu Setor';const r=validarSetor(l,STATE.setores,false);return r.ok?r.nome:'Seu Setor';};
+  const steps=n=>[1,2,3].forEach(i=>{$('st'+i).className=i<n?'done':i===n?'on':'';});
+  const render=()=>{
+    const nome=nomes?nomes[sel]:exemplo();
+    for(const f of fmts)drawBanner(cans[f.id],imgs[f.id],f,STATE.formats[f.id].cfg,t,nome,LOGO);
+    stage.classList.toggle('demo',!nomes);$('demo').style.display=nomes?'none':'';
+    btns.forEach(b=>b.disabled=!nomes);acts.style.display=nomes?'block':'none';
+    $('ttl').textContent=nomes?mostra(nome):'Seu banner';
+    tabs.innerHTML='';
+    if(nomes&&nomes.length>1)nomes.forEach((n,i)=>{const c=document.createElement('button');c.className='chip'+(i===sel?' on':'');c.textContent=n||'Sede';c.onclick=()=>{sel=i;render();};tabs.appendChild(c);});
+    steps(nomes?3:(linhas().length?2:1));
+  };
+  const validar=()=>{
+    const ls=linhas(),sede=$('sede').checked;
+    if(!ls.length&&!sede){nomes=null;res.className='res err';res.innerHTML='<b>Digite pelo menos um setor (um por linha).</b>';render();inp.focus();return;}
+    const rs=ls.map(l=>({l,r:validarSetor(l,STATE.setores,STATE.estrito)}));
+    const vistos=new Set();rs.forEach(x=>{if(x.r.ok){const k=normTxt(x.r.nome);if(vistos.has(k))x.r={ok:false,erro:'Nome repetido na lista.',dup:true};vistos.add(k);}});
+    const erros=rs.filter(x=>!x.r.ok);
+    const okIt=(n,extra)=>`<div class="it ok"><span class="ic">✓</span><div class="tx"><span class="nm">${esc(mostra(n))}</span>${extra?`<small>${esc(extra)}</small>`:''}</div></div>`;
+    res.className='res '+(erros.length?'err':'ok');
+    res.innerHTML=`<b>${erros.length?`${erros.length} nome(s) precisam de ajuste`:`Tudo certo! ${rs.length+(sede?1:0)} banner(s) por formato`}</b><div class="lst">`+
+      (sede?okIt('','Versão da Sede'):'')+
+      rs.map((x,i)=>x.r.ok?okIt(x.r.nome,x.r.avisos.join(' ')):
+        `<div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">“${esc(x.l)}”</span><small>${esc(x.r.erro)}</small>${(x.r.sugestoes&&x.r.sugestoes.length)||x.r.dup?`<div class="chips">${(x.r.sugestoes||[]).map(s=>`<button data-i="${i}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}<button data-i="${i}" data-s="" class="rm">remover</button></div>`:''}</div></div>`).join('')+'</div>';
+    res.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const L=linhas();if(b.dataset.s)L[+b.dataset.i]=b.dataset.s;else L.splice(+b.dataset.i,1);inp.value=L.join('\n');validar();});
+    if(erros.length){nomes=null;render();return;}
+    inp.value=rs.map(x=>x.r.nome).join('\n');
+    nomes=[...(sede?['']:[]),...rs.map(x=>x.r.nome)];sel=0;
+    $('cont').textContent=`${nomes.length} versão(ões) × ${fmts.length} formato(s) = ${nomes.length*fmts.length} imagens`;
+    render();
+    if(innerWidth<980)stage.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  $('ok').onclick=validar;
+  let tmr;inp.oninput=()=>{if(nomes){nomes=null;res.className='res';}clearTimeout(tmr);tmr=setTimeout(render,180);};
+  $('sede').onchange=()=>{if(nomes)validar();};
+  $('all').onclick=async()=>{
+    if(!nomes)return;const b=$('all'),txt=b.textContent;b.disabled=true;
+    const cv=document.createElement('canvas'),files=[];let n=0;
+    for(const nome of nomes)for(const f of fmts){
+      b.textContent=`Gerando ${++n} de ${nomes.length*fmts.length}…`;
+      drawBanner(cv,imgs[f.id],f,STATE.formats[f.id].cfg,t,nome,LOGO);
+      files.push({name:(nomes.length>1?slug(nome||'SEDE')+'/':'')+nomeArquivo(t,nome,f),data:await canvasBytes(cv)});
+    }
+    baixar(makeZip(files),nomes.length>1?'Banners-AD-Campinas-2027.zip':slug(t.prefixo+' '+(nomes[0]||'SEDE'))+'.zip');
+    b.textContent='✓ Download iniciado';setTimeout(()=>{b.textContent=txt;b.disabled=false;},2200);
+  };
+  render();
+})();
+</script>
+
+<!-- ===== Editor ===== -->
+<script>
+const DB={_db:null,open(){return this._db||(this._db=new Promise((r,j)=>{const q=indexedDB.open('banners2027-v3',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error);}));},
+  async get(k){try{const db=await this.open();return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});}catch(e){return null;}},
+  async set(k,v){try{const db=await this.open();return await new Promise(r=>{const x=db.transaction('kv','readwrite');x.objectStore('kv').put(v,k);x.oncomplete=r;x.onerror=r;});}catch(e){}}};
+
+const ASSETS=window.__ASSETS||{};
+function defaults(){
+  if(window.__DEFAULTS)return JSON.parse(JSON.stringify(window.__DEFAULTS));
+  // Posições iniciais nas áreas livres da arte "2027 · Ano do Aperfeiçoamento"
+  const POS={telao:{x:.5,y:.075,size:.045,maxW:.7,align:'center'},feed:{x:.5,y:.855,size:.034,maxW:.84,align:'center'},stories:{x:.5,y:.75,size:.026,maxW:.84,align:'center'}};
+  // Logo antiga (CONEMAD) fica no rodapé central: é coberta e a logo da AD Campinas entra no lugar
+  const LG={telao:{logo:{on:true,x:.5,y:.906,size:.12},cov:{on:true,x:.5,y:.906,w:.085,h:.15}},
+    feed:{logo:{on:true,x:.5,y:.713,size:.065},cov:{on:true,x:.5,y:.713,w:.1,h:.075}},
+    stories:{logo:{on:true,x:.5,y:.63,size:.05},cov:{on:true,x:.5,y:.63,w:.1,h:.06}}};
+  const formats={};FORMATS.forEach(f=>formats[f.id]={img:null,cfg:{...POS[f.id],logo:{...LG[f.id].logo},cov:{...LG[f.id].cov}}});
+  return{logo:null,titulo:'2027 · Ano do Aperfeiçoamento — AD Campinas',incluirSede:true,estrito:true,
+    setores:['Vila Rosa','Jardim Aurélia','Vila Industrial'],
+    // Cores do designer: #401902 (marrom escuro) e #8C3604 (marrom) — Gilroy entra quando o arquivo da fonte for enviado
+    typo:{prefixo:'AD CAMPINAS',fontSrc:'google',family:'Montserrat',fontData:null,weight:'800',layout:'inline',color:'#401902',colorSetor:'#8C3604',
+      spacing:.02,ratio:.8,gap:.25,upper:false,italic:false,shadow:false,box:false,boxColor:'#000000',boxPad:.35},
+    formats};
+}
+let S=defaults(),active='telao',logoImg=null;const imgs={};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const toast=m=>{const e=$('#msg');e.textContent=m;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('on'),2600);};
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>DB.set('state',S),300);};
+const readURL=file=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file);});
+
+/* ---- formatos ---- */
+function renderFmtList(){
+  const box=$('#fmtList');box.innerHTML='';
+  for(const f of FORMATS){
+    const st=S.formats[f.id],d=document.createElement('div');d.className='fmt';
+    d.innerHTML=`<div class="th" style="${st.img?`background-image:url(${st.img})`:''}"></div>
+      <div class="nm">${f.nome}<small>${f.desc}</small></div>
+      <label class="btn sm" style="margin:0;color:var(--ink);font-size:12px;padding:4px 8px">${st.img?'Trocar':'Enviar'}<input type="file" accept="image/*" hidden></label>
+      ${st.img?'<button class="sm" title="Remover">✕</button>':''}`;
+    d.querySelector('input').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;st.img=await readURL(fl);imgs[f.id]=await loadImg(st.img);
+      if(Math.abs(imgs[f.id].width/imgs[f.id].height-f.w/f.h)>.03)toast(`Atenção: a imagem não está em ${f.desc.split(' · ')[0]} — será recortada.`);
+      active=f.id;save();renderFmtList();renderTabs();syncPos();draw();};
+    const rm=d.querySelector('button');if(rm)rm.onclick=()=>{st.img=null;delete imgs[f.id];save();renderFmtList();renderTabs();draw();};
+    box.appendChild(d);
+  }
+}
+function renderTabs(){
+  const tb=$('#tabs');tb.innerHTML='';
+  for(const f of FORMATS){const b=document.createElement('button');b.textContent=f.nome+(S.formats[f.id].img?'':' (sem arte)');b.className=f.id===active?'on':'';
+    b.onclick=()=>{active=f.id;renderTabs();syncPos();draw();};tb.appendChild(b);}
+  $('#posFmt').textContent=$('#posFmt2').textContent='— '+FORMATS.find(f=>f.id===active).nome;
+}
+
+/* ---- fontes ---- */
+function renderFontSel(){
+  const s=$('#fontSel');s.innerHTML='';
+  const g1=document.createElement('optgroup');g1.label='Fonte própria';
+  const o=document.createElement('option');o.value='upload';o.textContent=S.typo.fontSrc==='upload'&&S.typo.fontData?`Enviada: ${S.typo.family}`:'Enviar arquivo de fonte…';g1.appendChild(o);s.appendChild(g1);
+  const g2=document.createElement('optgroup');g2.label='Google Fonts';
+  Object.keys(GOOGLE_FONTS).forEach(n=>{const o=document.createElement('option');o.value='g:'+n;o.textContent=n;g2.appendChild(o);});s.appendChild(g2);
+  const g3=document.createElement('optgroup');g3.label='Do computador';
+  ['Arial Black','Impact','Georgia','Segoe UI','Arial'].forEach(n=>{const o=document.createElement('option');o.value='s:'+n;o.textContent=n;g3.appendChild(o);});s.appendChild(g3);
+  s.value=S.typo.fontSrc==='upload'?'upload':(S.typo.fontSrc==='google'?'g:':'s:')+S.typo.family;
+  $('#fontUp').style.display=s.value==='upload'?'':'none';
+}
+$('#fontSel').onchange=async e=>{
+  const v=e.target.value;
+  if(v==='upload'){$('#fontUp').style.display='';if(S.typo.fontData){S.typo.fontSrc='upload';S.typo.family=S.typo.uploadName;}else return;}
+  else{S.typo.fontSrc=v[0]==='g'?'google':'system';S.typo.family=v.slice(2);$('#fontUp').style.display='none';}
+  save();await aplicarFonte(S.typo);draw();
+};
+$('#fontFile').onchange=async e=>{
+  const fl=e.target.files[0];if(!fl)return;
+  const name='Custom-'+fl.name.replace(/\.[^.]+$/,'').replace(/[^A-Za-z0-9]+/g,'');
+  S.typo.fontData=await readURL(fl);S.typo.fontSrc='upload';S.typo.family=name;S.typo.uploadName=name;
+  save();renderFontSel();await aplicarFonte(S.typo);draw();toast('Fonte carregada: '+fl.name);
+};
+
+/* ---- controles ---- */
+const fmtV=(k,v)=>({spacing:(+v).toFixed(3)+'em',ratio:Math.round(v*100)+'%',gap:(+v).toFixed(2),boxPad:(+v).toFixed(2)})[k]??v;
+function syncControls(){
+  $$('[data-k]').forEach(el=>{const v=S.typo[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v;});
+  $$('[data-v]').forEach(el=>el.textContent=fmtV(el.dataset.v,S.typo[el.dataset.v]));
+  $$('[data-k2]').forEach(el=>{const v=S[el.dataset.k2];if(el.type==='checkbox')el.checked=!!v;else el.value=v;});
+  $('#setores').value=S.setores.join('\n');
+  $('#boxOpts').style.display=S.typo.box?'':'none';
+  syncPos();
+}
+function syncPos(){
+  const c=S.formats[active].cfg;
+  $$('[data-f]').forEach(el=>el.value=c[el.dataset.f]);
+  $$('[data-fv]').forEach(el=>{const k=el.dataset.fv,v=c[k];el.textContent=k==='size'?(v*100).toFixed(1)+'% da altura':Math.round(v*100)+'%';});
+  $$('[data-p]').forEach(el=>{const[a,b]=el.dataset.p.split('.'),v=c[a][b];if(el.type==='checkbox')el.checked=!!v;else el.value=v;});
+  $$('[data-pv]').forEach(el=>{const[a,b]=el.dataset.pv.split('.');el.textContent=Math.round(c[a][b]*100)+'%';});
+}
+$$('[data-p]').forEach(el=>el.addEventListener('input',()=>{const[a,b]=el.dataset.p.split('.'),c=S.formats[active].cfg;c[a][b]=el.type==='checkbox'?el.checked:+el.value;syncPos();save();draw();}));
+function renderLogo(){const t=$('#logoTh');t.style.backgroundImage=S.logo?`url(${S.logo})`:'';$('#logoRm').style.display=S.logo?'':'none';$('#logoLbl').firstChild.textContent=S.logo?'Trocar logo':'Enviar logo (PNG)';}
+$('#logoFile').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;S.logo=await readURL(fl);logoImg=await loadImg(S.logo);renderLogo();save();draw();toast('Logo AD Campinas carregada');};
+$('#logoRm').onclick=()=>{S.logo=null;logoImg=null;renderLogo();save();draw();};
+$$('[data-k]').forEach(el=>el.addEventListener('input',async()=>{
+  const k=el.dataset.k;S.typo[k]=el.type==='checkbox'?el.checked:(el.type==='range'?+el.value:el.value);
+  if(k==='weight'||k==='italic')await aplicarFonte({...S.typo,fontSrc:S.typo.fontSrc,family:S.typo.family});
+  syncControls();save();draw();
+}));
+$$('[data-k2]').forEach(el=>el.addEventListener('input',()=>{S[el.dataset.k2]=el.type==='checkbox'?el.checked:el.value;save();fillPrevSetor();draw();}));
+$$('[data-f]').forEach(el=>el.addEventListener('input',()=>{const c=S.formats[active].cfg;c[el.dataset.f]=el.type==='range'?+el.value:el.value;syncPos();save();draw();}));
+$('#setores').addEventListener('input',()=>{S.setores=$('#setores').value.split('\n').map(s=>s.trim()).filter(Boolean);save();fillPrevSetor();draw();});
+$('#tstBtn').onclick=()=>{const r=validarSetor($('#tstIn').value,S.setores,S.estrito),o=$('#tstOut');
+  o.style.color=r.ok?'#1d5b2c':'#8a1f1f';
+  o.textContent=r.ok?`✓ AD CAMPINAS - ${r.nome}${r.avisos.length?' — '+r.avisos.join(' '):''}`:`✗ ${r.erro}${r.sugestoes&&r.sugestoes.length?' '+r.sugestoes.join(' · '):''}`;};
+$('#tstIn').onkeydown=e=>{if(e.key==='Enter')$('#tstBtn').click();};
+$('#copyPos').onclick=()=>{const c=S.formats[active].cfg;FORMATS.forEach(f=>{if(f.id!==active)S.formats[f.id].cfg={...c};});save();toast('Posição copiada para todos os formatos');};
+
+/* ---- prévia ---- */
+function lista(){return[...(S.incluirSede?[{v:'',n:'Sede'}]:[]),...S.setores.map(s=>({v:s,n:s}))];}
+function fillPrevSetor(){
+  const s=$('#prevSetor'),cur=s.value;s.innerHTML='';
+  lista().forEach(x=>{const o=document.createElement('option');o.value=x.v;o.textContent='Prévia: '+x.n;s.appendChild(o);});
+  if([...s.options].some(o=>o.value===cur))s.value=cur;else if(S.setores.length)s.value=S.setores[0];
+  const nf=FORMATS.filter(f=>S.formats[f.id].img).length;
+  $('#stat').textContent=`${lista().length} versões × ${nf} formato(s) = ${lista().length*nf} imagens`;
+}
+let bbox=null;
+function draw(){
+  const f=FORMATS.find(x=>x.id===active);
+  bbox=drawBanner($('#preview'),imgs[active],f,S.formats[active].cfg,S.typo,$("#prevSetor").value,logoImg);
+}
+$('#prevSetor').onchange=draw;
+(()=>{ // arrastar
+  const cv=$('#preview');let drag=null;
+  const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};};
+  const alvo=()=>{const c=S.formats[active].cfg,t=$('#dragT').value;return t==='texto'?c:c[t];};
+  cv.addEventListener('pointerdown',e=>{const p=pt(e),c=alvo();drag={p,x:c.x,y:c.y};cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e),c=alvo();
+    c.x=Math.min(1,Math.max(0,drag.x+(p.x-drag.p.x)/cv.width));c.y=Math.min(1,Math.max(0,drag.y+(p.y-drag.p.y)/cv.height));syncPos();draw();});
+  const end=()=>{if(drag){drag=null;save();}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+})();
+
+/* ---- saída ---- */
+$('#dlOne').onclick=()=>{const f=FORMATS.find(x=>x.id===active);$('#preview').toBlob(b=>baixar(b,nomeArquivo(S.typo,$('#prevSetor').value,f)),'image/png');};
+$('#zipAll').onclick=async()=>{
+  const fmts=FORMATS.filter(f=>imgs[f.id]);if(!fmts.length)return toast('Envie pelo menos uma arte base.');
+  const btn=$('#zipAll'),txt=btn.textContent;btn.disabled=true;
+  const cv=document.createElement('canvas'),files=[],L=lista();let n=0;
+  for(const s of L)for(const f of fmts){
+    btn.textContent=`Gerando ${++n}/${L.length*fmts.length}…`;
+    drawBanner(cv,imgs[f.id],f,S.formats[f.id].cfg,S.typo,s.v,logoImg);
+    files.push({name:slug(s.n)+'/'+nomeArquivo(S.typo,s.v,f),data:await canvasBytes(cv)});
+  }
+  baixar(makeZip(files),'Banners-2027-Setores.zip');btn.textContent=txt;btn.disabled=false;toast(`${files.length} banners gerados`);
+};
+$('#mkPortal').onclick=()=>{
+  if(!FORMATS.some(f=>S.formats[f.id].img))return toast('Envie pelo menos uma arte base.');
+  const data={...S,formats:Object.fromEntries(FORMATS.filter(f=>S.formats[f.id].img).map(f=>[f.id,S.formats[f.id]]))};
+  const fill=x=>x.replace(/\{\{(\w+)\}\}/g,(m,k)=>ASSETS[k]||'');
+  const json=JSON.stringify(data).replace(/</g,'\\u003c');
+  const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+  const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(S.titulo)}</title><style>${fill($('#portal-css').textContent)}</style></head><body>
+${fill($('#portal-body').textContent)}
+<script>${$('#core').textContent}<\/script><script>const STATE=${json};${$('#portal-js').textContent}<\/script></body></html>`;
+  baixar(new Blob([html],{type:'text/html'}),'Portal-Banners-2027.html');toast('Portal gerado — envie esse arquivo aos setores');
+};
+$('#expCfg').onclick=()=>baixar(new Blob([JSON.stringify(S)],{type:'application/json'}),'config-banners-2027.json');
+$('#impCfg').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{S=Object.assign(defaults(),JSON.parse(await fl.text()));await boot(false);toast('Configuração importada');}catch(err){toast('Arquivo inválido');}};
+
+/* ---- início ---- */
+async function boot(load=true){
+  if(load){const st=await DB.get('state');if(st){const d=defaults();S={...d,...st,typo:{...d.typo,...st.typo},formats:{...d.formats,...st.formats}};}}
+  {const d=defaults();FORMATS.forEach(f=>{const x=S.formats[f.id]||(S.formats[f.id]=d.formats[f.id]),dc=d.formats[f.id].cfg;
+    x.cfg={...dc,...x.cfg,logo:{...dc.logo,...(x.cfg||{}).logo},cov:{...dc.cov,...(x.cfg||{}).cov}};});}
+  logoImg=S.logo?await loadImg(S.logo):null;renderLogo();
+  S.typo.prefixo='AD CAMPINAS';S.typo.layout='inline'; // padrão obrigatório
+  for(const k in imgs)delete imgs[k];
+  for(const f of FORMATS){const s=S.formats[f.id];if(s.img)imgs[f.id]=await loadImg(s.img);}
+  if(!imgs[active]){const first=FORMATS.find(f=>imgs[f.id]);if(first)active=first.id;}
+  renderFmtList();renderTabs();renderFontSel();syncControls();fillPrevSetor();
+  await aplicarFonte(S.typo);draw();save();
+}
+boot();
+</script>
+</body>
+</html>
