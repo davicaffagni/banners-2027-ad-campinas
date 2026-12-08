@@ -389,7 +389,7 @@ textarea::placeholder{color:#d5bba6;font-weight:300}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chips button{border:1px solid #efcdb9;background:#fff;color:#a8431c;border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:800}
 .chips button:hover{background:var(--brown);border-color:var(--brown);color:#fff}.chips .rm{color:var(--mut);border-color:#eadccf;font-weight:300}
-.dl{display:none;margin-top:14px;text-align:center}.dl small{display:block;color:var(--mut);margin-top:8px;font-size:12.5px}
+.dl{display:none;margin-top:14px;text-align:center}.dl .lnk{display:none;margin:10px auto 0;background:none;border:0;color:var(--brown);font-size:13px;text-decoration:underline;cursor:pointer}.mob .dl .lnk{display:block}.dl .tip{display:none}.mob .dl .tip{display:block}.dl small{display:block;color:var(--mut);margin-top:8px;font-size:12.5px}
 /* ---------- VITRINE ---------- */
 .show{min-width:0;padding:26px 26px 30px}
 .bar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
@@ -444,7 +444,7 @@ footer .oline{width:120px;margin:0 auto 16px}
     <label class="sw" id="sedeL"><input type="checkbox" id="sede"><span class="tg"></span>Incluir também a versão da Sede</label>
     <button class="btn gold" id="ok">Conferir nomes</button>
     <div class="res" id="res"></div>
-    <div class="dl" id="acts"><button class="btn dark" id="all">Baixar todos (.zip)</button><small id="cont"></small></div>
+    <div class="dl" id="acts"><button class="btn dark" id="all">Baixar todos (.zip)</button><small id="cont"></small><small class="tip" id="tip"></small><button class="lnk" id="zip">ou baixar tudo em .zip</button></div>
   </section>
   <section class="show card">
     <div class="bar"><div><div class="kick">Prévia ao vivo</div><h3 id="ttl">Seu banner</h3></div><div class="tabs" id="tabs"></div></div>
@@ -466,11 +466,26 @@ footer .oline{width:120px;margin:0 auto 16px}
   const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const mostra=s=>t.prefixo+(s?' - '+(t.upper?s.toLocaleUpperCase('pt-BR'):s):'');
   let nomes=null,sel=0;const cans={},btns=[];
+  // Celular: iPhone/iPad usa a folha de compartilhar (Salvar imagem → Fotos); Android baixa os PNGs direto (vão para a Galeria).
+  const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),AND=/Android/.test(UA);
+  const PODE_SHARE=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'t.png',{type:'image/png'})]}));}catch(e){return false;}})();
+  const SHARE=IOS&&PODE_SHARE,MOB=IOS||AND;
+  if(MOB)document.body.classList.add('mob');
+  const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+  const arq=(bl,name)=>new File([bl],name,{type:'image/png'});
+  const compartilhar=async fs=>{try{await navigator.share({files:fs});return true;}catch(e){return e&&e.name==='AbortError';}};
+  let blobs={},geracao=0;
+  const preparar=()=>{const g=++geracao;blobs={};if(!nomes)return;for(const f of fmts)toBlob(cans[f.id]).then(b=>{if(g===geracao)blobs[f.id]=b;});};
+  const baixarPNGs=async fs=>{for(const x of fs){baixar(x,x.name);await new Promise(r=>setTimeout(r,700));}};
   const mk=(f,kind)=>{
     const el=document.createElement('figure');el.className=kind+(f.h/f.w>1.6?' tall':'');
     el.innerHTML=`<div class="dev"><canvas></canvas></div><figcaption><div><b>${f.nome}</b><small>${f.desc}</small></div><button class="mini" disabled>Baixar</button></figcaption>`;
     cans[f.id]=el.querySelector('canvas');const b=el.querySelector('button');btns.push(b);
-    b.onclick=()=>{if(nomes)cans[f.id].toBlob(bl=>baixar(bl,nomeArquivo(t,nomes[sel],f)),'image/png');};
+    b.onclick=async()=>{
+      if(!nomes)return;const name=nomeArquivo(t,nomes[sel],f);
+      if(SHARE){const bl=blobs[f.id]||await toBlob(cans[f.id]);if(await compartilhar([arq(bl,name)]))return;}
+      const bl=blobs[f.id]||await toBlob(cans[f.id]);baixar(bl,name);
+    };
     return el;
   };
   const tv=fmts.filter(f=>f.w>f.h),ph=fmts.filter(f=>f.w<=f.h);
@@ -489,6 +504,7 @@ footer .oline{width:120px;margin:0 auto 16px}
     tabs.innerHTML='';
     if(nomes&&nomes.length>1)nomes.forEach((n,i)=>{const c=document.createElement('button');c.className='chip'+(i===sel?' on':'');c.textContent=n||'Sede';c.onclick=()=>{sel=i;render();};tabs.appendChild(c);});
     steps(nomes?3:(linhas().length?2:1));
+    preparar();pendentes=null;ajustaAll();
   };
   const validar=()=>{
     const ls=linhas(),sede=$('sede').checked;
@@ -513,17 +529,45 @@ footer .oline{width:120px;margin:0 auto 16px}
   $('ok').onclick=validar;
   let tmr;inp.oninput=()=>{if(nomes){nomes=null;res.className='res';}clearTimeout(tmr);tmr=setTimeout(render,180);};
   $('sede').onchange=()=>{if(nomes)validar();};
-  $('all').onclick=async()=>{
-    if(!nomes)return;const b=$('all'),txt=b.textContent;b.disabled=true;
+  const gerarTudo=async(b)=>{
     const cv=document.createElement('canvas'),files=[];let n=0;
     for(const nome of nomes)for(const f of fmts){
       b.textContent=`Gerando ${++n} de ${nomes.length*fmts.length}…`;
       drawBanner(cv,imgs[f.id],f,STATE.formats[f.id].cfg,t,nome,LOGO);
-      files.push({name:(nomes.length>1?slug(nome||'SEDE')+'/':'')+nomeArquivo(t,nome,f),data:await canvasBytes(cv)});
+      files.push({nome,f,name:nomeArquivo(t,nome,f),data:await canvasBytes(cv)});
     }
-    baixar(makeZip(files),nomes.length>1?'Banners-AD-Campinas-2027.zip':slug(t.prefixo+' '+(nomes[0]||'SEDE'))+'.zip');
+    return files;
+  };
+  const zipar=async b=>{
+    const txt=b.textContent;b.disabled=true;const files=await gerarTudo(b);
+    baixar(makeZip(files.map(x=>({name:(nomes.length>1?slug(x.nome||'SEDE')+'/':'')+x.name,data:x.data}))),nomes.length>1?'Banners-AD-Campinas-2027.zip':slug(t.prefixo+' '+(nomes[0]||'SEDE'))+'.zip');
     b.textContent='✓ Download iniciado';setTimeout(()=>{b.textContent=txt;b.disabled=false;},2200);
   };
+  // iPhone: o compartilhamento precisa de um toque logo antes, então gera primeiro e salva em lotes no toque seguinte.
+  let pendentes=null;const LOTE=10;
+  function ajustaAll(){
+    const b=$('all');b.disabled=false;
+    if(!MOB){b.textContent='Baixar todos (.zip)';$('tip').textContent='';return;}
+    if(SHARE){
+      if(pendentes&&pendentes.length){const tot=Math.ceil(pendentes.length/LOTE);b.textContent=tot>1?`📲 Salvar lote ${pendentes.lote} de ${pendentes.lotes} (${Math.min(LOTE,pendentes.length)} imagens)`:`📲 Salvar ${pendentes.length} imagens`;}
+      else b.textContent='Salvar todas no celular';
+      $('tip').textContent='Na tela que abrir, toque em “Salvar imagens” para ir direto para o app Fotos.';
+    }else{b.textContent='Salvar todas no celular';$('tip').textContent='As imagens vão para a pasta Downloads e aparecem na Galeria. Se o navegador perguntar, permita vários downloads.';}
+  }
+  $('all').onclick=async()=>{
+    if(!nomes)return;const b=$('all');
+    if(!MOB)return zipar(b);
+    if(SHARE){
+      if(!pendentes){b.disabled=true;const fs=(await gerarTudo(b)).map(x=>arq(new Blob([x.data],{type:'image/png'}),x.name));pendentes=fs;pendentes.lotes=Math.ceil(fs.length/LOTE);pendentes.lote=1;ajustaAll();return;}
+      const lote=pendentes.slice(0,LOTE);
+      if(await compartilhar(lote)){const resto=pendentes.slice(LOTE);if(resto.length){resto.lotes=pendentes.lotes;resto.lote=pendentes.lote+1;pendentes=resto;}else{pendentes=null;b.textContent='✓ Pronto!';b.disabled=true;setTimeout(ajustaAll,2200);return;}}
+      ajustaAll();return;
+    }
+    const txt=b.textContent;b.disabled=true;const files=await gerarTudo(b);
+    b.textContent='Baixando…';await baixarPNGs(files.map(x=>arq(new Blob([x.data],{type:'image/png'}),x.name)));
+    b.textContent='✓ Pronto!';setTimeout(()=>{b.textContent=txt;b.disabled=false;},2200);
+  };
+  $('zip').onclick=()=>{if(nomes)zipar($('zip'));};
   render();
 })();
 </script>
