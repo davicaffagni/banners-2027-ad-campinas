@@ -31,7 +31,7 @@ DEFAULTS = {
     'setores': ['Vila Rosa', 'Jardim Aurélia', 'Vila Industrial'],
     'typo': {'prefixo': 'AD CAMPINAS', 'fontSrc': 'upload', 'family': 'Gilroy', 'uploadName': 'Gilroy', 'fontData': ASSETS['gilroyXB'],
              'weight': '800', 'layout': 'inline', 'color': '#401902', 'colorSetor': '#8C3604', 'spacing': .02, 'ratio': .8, 'gap': .25,
-             'upper': False, 'italic': False, 'shadow': False, 'box': False, 'boxColor': '#000000', 'boxPad': .35},
+             'upper': True, 'italic': False, 'shadow': False, 'box': False, 'boxColor': '#000000', 'boxPad': .35},
     'formats': {k: {'img': data_url(v), 'cfg': {**POS[k], 'cov': {'on': False, 'x': .5, 'y': POS[k]['logo']['y'], 'w': .09, 'h': .1}}}
                 for k, v in ARTS.items()},
 }

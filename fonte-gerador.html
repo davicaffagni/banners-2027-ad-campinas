@@ -521,7 +521,7 @@ footer .oline{width:120px;margin:0 auto 16px}
 
 <!-- ===== Editor ===== -->
 <script>
-const DB={_db:null,open(){return this._db||(this._db=new Promise((r,j)=>{const q=indexedDB.open('banners2027-v3',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error);}));},
+const DB={_db:null,open(){return this._db||(this._db=new Promise((r,j)=>{const q=indexedDB.open('banners2027-v4',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error);}));},
   async get(k){try{const db=await this.open();return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});}catch(e){return null;}},
   async set(k,v){try{const db=await this.open();return await new Promise(r=>{const x=db.transaction('kv','readwrite');x.objectStore('kv').put(v,k);x.oncomplete=r;x.onerror=r;});}catch(e){}}};
 
