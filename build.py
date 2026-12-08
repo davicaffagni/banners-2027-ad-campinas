@@ -22,7 +22,7 @@ ARTS = {'telao': 'telao-1920x1080.jpg', 'feed': 'feed-1080x1440.jpg', 'stories':
 # Padrão: texto "AD CAMPINAS - Setor" em Gilroy ExtraBold nas áreas livres de cada arte;
 # logo da AD Campinas (quando enviada) no lugar onde ficava a logo antiga, já removida das artes.
 POS = {
-    'telao':   {'x': .5, 'y': .058, 'size': .042, 'maxW': .62, 'align': 'center', 'logo': {'on': True, 'x': .5, 'y': .9, 'size': .108}},
+    'telao':   {'x': .5, 'y': .062, 'size': .044, 'maxW': .62, 'align': 'center', 'logo': {'on': True, 'x': .5, 'y': .9, 'size': .108}},
     'feed':    {'x': .5, 'y': .835, 'size': .036, 'maxW': .84, 'align': 'center', 'logo': {'on': True, 'x': .5, 'y': .708, 'size': .07}},
     'stories': {'x': .5, 'y': .735, 'size': .027, 'maxW': .84, 'align': 'center', 'logo': {'on': True, 'x': .5, 'y': .623, 'size': .052}},
 }
