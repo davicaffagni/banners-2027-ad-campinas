@@ -8,3 +8,12 @@ drive/web/*.ttf
 __pycache__/
 motion/
 ACESSOS.md
+# Natal / Ano Novo: no repositório só os scripts (fontes, vídeos e prévias ficam fora)
+comemorativas/*
+!comemorativas/gerar.py
+countdown/*
+!countdown/gen.py
+!countdown/previa.sh
+carrossel/*
+!carrossel/gerar.py
+previas/

@@ -66,6 +66,7 @@ import os
 DRIVE_API = os.environ.get('DRIVE_API', 'https://script.google.com/macros/s/AKfycbxizXoiJifI8ehcjPkaqLFgmW5bIlnXzFW6J17Lpc1hKxTE4p_9mw_jeqxd6NTfOieJ/exec')  # Drive da conta davicaffagnicb
 DEFAULTS['driveApi'] = DRIVE_API
 ABAS = ('<a href="#ad" data-p="ad" class="on">AD Campinas</a><a href="#conemad" data-p="conemad">CONEMAD-GO</a>'
+        '<a href="#natal" data-p="natal">Natal</a><a href="#anonovo" data-p="anonovo">Ano Novo</a>'
         f'<a class="drive" href="{DRIVE}" target="_blank" rel="noopener">Artes prontas no Drive</a>')
 
 # CONEMAD-GO: mesmas artes oficiais com logo e presidente da CONEMAD-GO (conemad_artes.py); no cabeçalho só o nome da cidade
@@ -84,6 +85,19 @@ CONEMAD = {**DEFAULTS, 'driveApi': DRIVE_API, 'logo': data_url('logo-conemad.png
            ['.panel .help', 'innerHTML', 'Só o nome da cidade de Goiás, na fonte e na posição oficiais da arte. Para várias igrejas na mesma cidade, use I, II, III.'],
            ['#setor', 'placeholder', 'Caldas Novas\nItaberaí'],
            ['footer', 'innerHTML', '<div class="oline"></div>CONEMAD-GO · 2027 Ano do Aperfeiçoamento · Efésios 4:13']]}
+
+# Natal e Ano Novo (comemorativas/gerar.py, sem cabeçalho): telão, feed e stories, com "AD CAMPINAS GOIÂNIA - SETOR" no topo
+POS_F = {'telao':   {'x': .5, 'y': .0588, 'size': .028, 'maxW': .62, 'align': 'center', 'logo': OFF},
+         'feed':    {'x': .5, 'y': .1253, 'size': .025, 'maxW': .84, 'align': 'center', 'logo': OFF},
+         'stories': {'x': .5, 'y': .1617, 'size': .019, 'maxW': .84, 'align': 'center', 'logo': OFF}}
+def festa(tema, nome, rotulo):
+    return {**DEFAULTS, 'titulo': f'{nome} · AD Campinas', 'marca': f'AD Campinas - {nome}', 'sufixo': tema,
+            'zipNome': f'Banners-{rotulo}-AD-Campinas.zip',
+            'formats': {k: {'img': 'data:image/jpeg;base64,' + base64.b64encode((WEB / tema / ARTS[k]).read_bytes()).decode(),
+                            'cfg': {**POS_F[k], 'cov': {'on': False, 'x': .5, 'y': .9, 'w': .09, 'h': .1}}} for k in POS_F},
+            'ui': [['.panel .kick', 'textContent', f'Banner de {nome}'],
+                   ['footer', 'innerHTML', f'<div class="oline"></div>AD Campinas · {nome} · 2027 Ano do Aperfeiçoamento · Efésios 4:13']]}
+FESTAS = {'natal': festa('natal', 'Natal', 'Natal'), 'anonovo': festa('anonovo', 'Ano Novo', 'Ano-Novo')}
 
 # o código do portal vira uma função para poder reiniciar ao trocar de aba
 pjs = block('portal-js').strip()
@@ -105,14 +119,17 @@ abrir('ad');})(); // sempre abre na aba AD Campinas"""
 body = fill(block('portal-body').replace('{{abas}}', ABAS))
 import hashlib
 CJSON = json.dumps(CONEMAD, ensure_ascii=False)
-TROCA = TROCA.replace('__VER__', hashlib.md5(CJSON.encode()).hexdigest()[:10])  # versão nova sempre fura o cache
+FJSON = {k: json.dumps(v, ensure_ascii=False) for k, v in FESTAS.items()}
+TROCA = TROCA.replace('__VER__', hashlib.md5((CJSON + ''.join(FJSON.values())).encode()).hexdigest()[:10])  # versão nova sempre fura o cache
 index = (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
          f'<title>{html.escape(DEFAULTS["titulo"])}</title><style>{fill(block("portal-css"))}</style></head><body>\n'
          f'<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>var STATE={js(DEFAULTS)};{pjs}\n{TROCA}</script></body></html>')
 (ROOT / 'index.html').write_text(index, encoding='utf-8')
 (ROOT / 'conemad.json').write_text(CJSON, encoding='utf-8')
+for k, v in FJSON.items():
+    (ROOT / f'{k}.json').write_text(v, encoding='utf-8')
 # link antigo da página separada leva para o portal
 (ROOT / 'conemad.html').write_text('<!doctype html><meta charset="utf-8"><title>CONEMAD-GO</title>'
     '<meta http-equiv="refresh" content="0;url=index.html"><script>location.replace("index.html")</script>', encoding='utf-8')
-for n in ('gerador.html', 'index.html', 'conemad.json'):
+for n in ('gerador.html', 'index.html', 'conemad.json', 'natal.json', 'anonovo.json'):
     print(n, round((ROOT / n).stat().st_size / 1e6, 2), 'MB')

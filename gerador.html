@@ -215,7 +215,8 @@ async function aplicarFonte(t){
 }
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
 function slug(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toUpperCase()||'BANNER';}
-function nomeArquivo(t,setor,f){return slug((t.prefixo||'')+' '+(setor||'SEDE'))+'_'+f.id+'.png';}
+function sufixo(){return typeof STATE!=='undefined'&&STATE.sufixo?'_'+STATE.sufixo:'';} // ex.: _natal, para não repetir o nome do banner normal
+function nomeArquivo(t,setor,f){return slug((t.prefixo||'')+' '+(setor||'SEDE'))+sufixo()+'_'+f.id+'.png';}
 function canvasBytes(c){return new Promise(r=>c.toBlob(b=>b.arrayBuffer().then(a=>r(new Uint8Array(a))),'image/png'));}
 function baixar(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);}
 
@@ -570,7 +571,7 @@ footer .oline{width:120px;margin:0 auto 16px}
     if(!nomes)return;const txt=pb.textContent;pb.disabled=true;pb.textContent='Gerando PDF…';
     const c=document.createElement('canvas');drawBanner(c,imgs.telao,IMPRESSAO,STATE.formats.telao.cfg,t,nomes[sel],LOGO);
     const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));const jpg=new Uint8Array(await jb.arrayBuffer());
-    baixar(makePdf(jpg,c.width,c.height,IMPRESSAO.ptW,IMPRESSAO.ptH),slug(t.prefixo+' '+(nomes[sel]||'SEDE'))+'_impressao-50x28cm.pdf');
+    baixar(makePdf(jpg,c.width,c.height,IMPRESSAO.ptW,IMPRESSAO.ptH),slug(t.prefixo+' '+(nomes[sel]||'SEDE'))+sufixo()+'_impressao-50x28cm.pdf');
     pb.textContent='✓ PDF pronto';setTimeout(()=>{pb.textContent=txt;pb.disabled=!nomes;},2200);
   };
   if(tv.length){const r=document.createElement('div');r.className='row-tv';tv.forEach(f=>r.appendChild(mk(f,'tv')));stage.appendChild(r);}
@@ -625,7 +626,7 @@ footer .oline{width:120px;margin:0 auto 16px}
   };
   const zipar=async b=>{
     const txt=b.textContent;b.disabled=true;const files=await gerarTudo(b);
-    baixar(makeZip(files.map(x=>({name:(nomes.length>1?slug(x.nome||'SEDE')+'/':'')+x.name,data:x.data}))),nomes.length>1?(STATE.zipNome||'Banners-AD-Campinas-2027.zip'):slug(t.prefixo+' '+(nomes[0]||'SEDE'))+'.zip');
+    baixar(makeZip(files.map(x=>({name:(nomes.length>1?slug(x.nome||'SEDE')+'/':'')+x.name,data:x.data}))),nomes.length>1?(STATE.zipNome||'Banners-AD-Campinas-2027.zip'):slug(t.prefixo+' '+(nomes[0]||'SEDE'))+sufixo()+'.zip');
     b.textContent='✓ Download iniciado';setTimeout(()=>{b.textContent=txt;b.disabled=false;},2200);
   };
   // iPhone: o compartilhamento precisa de um toque logo antes, então gera primeiro e salva em lotes no toque seguinte.
@@ -670,7 +671,7 @@ footer .oline{width:120px;margin:0 auto 16px}
           await api('arquivo',{id:p.id,nome:nomeArquivo(t,nome,f),tipo:'image/png',dados:b64(await canvasBytes(cv))});}
         if(com){b.textContent=`Enviando ${++n} de ${tot}…`;drawBanner(cv,imgs.telao,IMPRESSAO,STATE.formats.telao.cfg,t,nome,LOGO);
           const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95));const pdf=makePdf(new Uint8Array(await jb.arrayBuffer()),cv.width,cv.height,IMPRESSAO.ptW,IMPRESSAO.ptH);
-          await api('arquivo',{id:p.id,nome:slug((t.prefixo||'')+' '+(nome||'SEDE'))+'_impressao-50x28cm.pdf',tipo:'application/pdf',dados:b64(new Uint8Array(await pdf.arrayBuffer()))});}
+          await api('arquivo',{id:p.id,nome:slug((t.prefixo||'')+' '+(nome||'SEDE'))+sufixo()+'_impressao-50x28cm.pdf',tipo:'application/pdf',dados:b64(new Uint8Array(await pdf.arrayBuffer()))});}
         links.push({nome,url:p.url});
       }
       out.innerHTML=links.map(l=>{const msg=`Banners 2027 – ${mostra(l.nome)}: ${l.url}`;
