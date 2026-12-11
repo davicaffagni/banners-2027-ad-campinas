@@ -110,6 +110,17 @@ FESTAS['anonovo']['extra'] = ('<div class="cd"><div class="kick">Para o telão d
     f'<a class="btn gold" href="{VIDEO_DRIVE}" target="_blank" rel="noopener">Baixar countdown completo</a>'
     '<small>Prévia de demonstração (o começo e todo o final). O vídeo completo, em alta qualidade, abre no Google Drive para baixar.</small></div>')
 
+# Carrossel "O que significa ser aperfeiçoado?" (carrossel/gerar.py): só na aba AD Campinas, para os irmãos postarem
+# (definido depois de CONEMAD e FESTAS para não ser herdado pelas outras abas)
+_C = 'downloads/carrossel/'
+DEFAULTS['extra'] = ('<div class="cd"><div class="kick">Para as redes sociais</div><h2>Carrossel: o que significa ser aperfeiçoado?</h2>'
+    '<p class="help">8 slides que explicam Efésios 4:13 e a importância do aperfeiçoamento em 2027. Toque num slide para ver em tamanho real; '
+    'para postar, baixe o pacote do feed (1080×1350) ou dos stories (1080×1920).</p><div class="cr-g">'
+    + ''.join(f'<a href="{_C}feed/{i:02d}.jpg" target="_blank" rel="noopener"><img src="{_C}mini/{i:02d}.jpg" alt="Slide {i} de 8" loading="lazy"></a>' for i in range(1, 9))
+    + f'</div><a class="btn gold" href="{_C}Carrossel-Aperfeicoamento-Feed.zip" download>Baixar carrossel do feed (.zip)</a>'
+    f'<a class="btn dark cr-b" href="{_C}Carrossel-Aperfeicoamento-Stories.zip" download>Baixar versão stories (.zip)</a>'
+    '<small>Poste os slides na ordem, de 1 a 8, como carrossel no Instagram ou Facebook.</small></div>')
+
 # o código do portal vira uma função para poder reiniciar ao trocar de aba
 pjs = block('portal-js').strip()
 assert pjs.startswith('(async()=>{') and pjs.endswith('})();')
