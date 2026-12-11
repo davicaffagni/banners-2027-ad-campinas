@@ -14,15 +14,15 @@ BANNER = 24         # banner em tela cheia
 TOTAL = CONT + FIM + BANNER
 
 TEMAS = {
-    'natal': dict(titulo='Culto de Natal', feliz='Natal!', emblema='diamante',
+    'natal': dict(titulo='Culto de Natal', feliz='Natal!', emblema='diamante', sub='O culto já vai começar',
                   frases=['Seja bem-vindo à Casa do Senhor!',
                           'Silencie o celular e prepare o coração para adorar.',
                           'Cristo nasceu: Ele é a medida da nossa plenitude.',
                           '2027 · Ano do Aperfeiçoamento · Efésios 4:13',
                           '“Até que todos cheguemos (...) à medida da estatura da plenitude de Cristo.”']),
-    'anonovo': dict(titulo='Culto da Virada', feliz='Ano Novo!', emblema='pedras',
-                    frases=['Seja bem-vindo à Casa do Senhor!',
-                            'Silencie o celular e prepare o coração para adorar.',
+    'anonovo': dict(titulo='Culto da Virada', feliz='Ano Novo!', emblema='pedras', sub='',  # contagem para a virada do ano, não para o início do culto
+                    frases=['2027 está chegando!',
+                            'Prepare o coração para o novo ano com Deus.',
                             'Um novo ano para sermos lapidados por Deus.',
                             '2027 · Ano do Aperfeiçoamento · Efésios 4:13',
                             '“Até que todos cheguemos (...) à medida da estatura da plenitude de Cristo.”']),
@@ -113,7 +113,7 @@ def contagem(t):
     <div id="embw">{emb}</div>
     <div id="tit">{t['titulo']}</div>
     <div id="timer" class="ouro"><span class="d" id="d0">0</span><span class="d" id="d1">5</span><span class="c">:</span><span class="d" id="d2">0</span><span class="d" id="d3">0</span></div>
-    <div id="sub">O culto já vai começar</div>
+    <div id="sub">{t['sub']}</div>
     {frases}
     <div id="big" class="ouro">10</div>
     <div id="sweep" class="full"></div>

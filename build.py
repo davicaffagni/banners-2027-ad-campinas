@@ -98,6 +98,17 @@ def festa(tema, nome, rotulo):
             'ui': [['.panel .kick', 'textContent', f'Banner de {nome}'],
                    ['footer', 'innerHTML', f'<div class="oline"></div>AD Campinas · {nome} · 2027 Ano do Aperfeiçoamento · Efésios 4:13']]}
 FESTAS = {'natal': festa('natal', 'Natal', 'Natal'), 'anonovo': festa('anonovo', 'Ano Novo', 'Ano-Novo')}
+# Countdown do Culto da Virada: prévia leve no portal (videos/) e o vídeo completo baixado do Drive
+VIDEO_DRIVE = os.environ.get('VIDEO_DRIVE', 'https://drive.google.com/file/d/17kvM6b21fifScfwihpuSMb46a7YPC3fW/view')  # pasta "Countdown Virada 2027 - AD Campinas" no Drive da davicaffagnicb
+FESTAS['anonovo']['extra'] = ('<div class="cd"><div class="kick">Para o telão do culto</div><h2>Countdown do Culto da Virada</h2>'
+    '<p class="help">5 minutos de contagem, "Feliz Ano Novo!" e o banner em tela cheia (5min30s, 1920×1080, sem som). Dê play às 23h55 para virar o ano junto com a contagem.</p>'
+    '<video src="videos/previa-culto-da-virada.mp4" poster="videos/previa-culto-da-virada.jpg" controls muted playsinline preload="none"></video>'
+    '<ol class="cd-l"><li><b>0:00 – 5:00</b>Contagem com relógio dourado e frases para a virada (Efésios 4:13)</li>'
+    '<li><b>4:50</b>Números gigantes nos últimos 10 segundos</li>'
+    '<li><b>5:00</b>Clarão dourado e "Feliz Ano Novo!" (meia-noite)</li>'
+    '<li><b>5:06 – 5:30</b>Banner do Ano do Aperfeiçoamento em tela cheia</li></ol>'
+    f'<a class="btn gold" href="{VIDEO_DRIVE}" target="_blank" rel="noopener">Baixar countdown completo</a>'
+    '<small>Prévia de demonstração (o começo e todo o final). O vídeo completo, em alta qualidade, abre no Google Drive para baixar.</small></div>')
 
 # o código do portal vira uma função para poder reiniciar ao trocar de aba
 pjs = block('portal-js').strip()
@@ -109,6 +120,7 @@ async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
   try{if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json?v=__VER__').then(r=>{if(!r.ok)throw 0;return r.json();});}
     STATE=cache[p];raiz.innerHTML=MOLDE;
     for(const[sel,prop,val]of(STATE.ui||[])){const el=raiz.querySelector(sel);if(el)el[prop]=val;}
+    if(STATE.extra)raiz.querySelector('.panel').insertAdjacentHTML('beforeend',STATE.extra);
     marcar(p);atual=p;await iniciar();}
   catch(e){marcar(atual);alert('Não foi possível abrir esta aba. Confira a internet e tente de novo.');}
   finally{ocupado=false;}}

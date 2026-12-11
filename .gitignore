@@ -14,6 +14,9 @@ comemorativas/*
 countdown/*
 !countdown/gen.py
 !countdown/previa.sh
+!countdown/demo.sh
 carrossel/*
 !carrossel/gerar.py
 previas/
+# vídeo completo fica no Drive (davicaffagnicb); no site só a prévia leve
+videos/Countdown-*.mp4
