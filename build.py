@@ -37,7 +37,7 @@ DEFAULTS = {
     'logo': data_url('logo-adcampinas.png'), 'titulo': '2027 · Ano do Aperfeiçoamento — AD Campinas', 'incluirSede': True, 'estrito': False,
     # Base de nomes: bairros de Goiânia (Wikipédia) e Aparecida (OpenStreetMap) + 246 municípios de Goiás (IBGE).
     # Serve para corrigir a grafia e sugerir nomes; congregações com outro nome continuam aceitas.
-    'setores': (WEB / 'setores-go.txt').read_text(encoding='utf-8').split('\n')[:-1],
+    'setores': [n.strip() for n in (WEB / 'setores-go.txt').read_text(encoding='utf-8').splitlines() if n.strip()],
     'typo': {'prefixo': 'AD CAMPINAS GOIÂNIA', 'fontSrc': 'upload', 'family': 'Poppins', 'uploadName': 'Poppins', 'fontData': ASSETS['popB'],
              'fontData2': ASSETS['popSB'], 'weight': '700', 'weightSetor': '600', 'sep': True, 'vazio': 'SEDE', 'cap': .708,
              'layout': 'inline', 'color': '#703D0F', 'colorSetor': '#924C0C', 'spacing': .04, 'ratio': 1, 'gap': .45,
