@@ -195,11 +195,12 @@ function makePdf(jpg,w,h,ptW,ptH){
 const GOOGLE_FONTS={'Montserrat':'wght@400;500;600;700;800;900','Bebas Neue':'','Anton':'','Oswald':'wght@400;500;600;700','Poppins':'wght@400;500;600;700;800;900','Archivo Black':'','League Spartan':'wght@400;500;600;700;800;900','Playfair Display':'wght@400;500;600;700;800;900','Cinzel':'wght@400;500;600;700;800;900'};
 const _fontsOk=new Set();
 async function aplicarFonte(t){
-  const key=t.fontSrc+'|'+t.family+'|'+t.weight+'|'+t.italic+'|'+(t.fontData?t.fontData.length:0);
+  const key=t.fontSrc+'|'+t.family+'|'+t.weight+'|'+t.italic+'|'+(t.fontData?t.fontData.length:0)+'|'+(t.fontData2?t.fontData2.length:0);
   if(_fontsOk.has(key))return;
   try{
     if(t.fontSrc==='upload'&&t.fontData){
-      const ff=new FontFace(t.family,`url(${t.fontData})`);await ff.load();document.fonts.add(ff);
+      const ff=new FontFace(t.family,`url(${t.fontData})`,{weight:String(t.weight)});await ff.load();document.fonts.add(ff);
+      if(t.fontData2){const f2=new FontFace(t.family,`url(${t.fontData2})`,{weight:String(t.weightSetor)});await f2.load();document.fonts.add(f2);}
     }else if(t.fontSrc==='google'){
       const spec=GOOGLE_FONTS[t.family]||'';
       const href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(t.family).replace(/%20/g,'+')+(spec?':'+spec:'')+'&display=block';
@@ -240,20 +241,29 @@ function cobrir(ctx,f,c){
 }
 function drawText(ctx,f,cfg,t,setor){
   const up=s=>t.upper?s.toLocaleUpperCase('pt-BR'):s;
-  const pre=up((t.prefixo||'').trim()),sec=up((setor||'').trim());
-  const fontStr=sz=>`${t.italic?'italic ':''}${t.weight} ${sz}px "${t.family}", sans-serif`;
+  const pre=up((t.prefixo||'').trim()),sec=up((setor||t.vazio||'').trim());
+  const W2=t.weightSetor||t.weight;
+  const fontStr=(sz,w)=>`${t.italic?'italic ':''}${w||t.weight} ${sz}px "${t.family}", sans-serif`;
   const hasLS='letterSpacing' in ctx;
-  const setF=sz=>{ctx.font=fontStr(sz);if(hasLS)ctx.letterSpacing=(t.spacing*sz)+'px';};
-  const meas=(txt,sz)=>{setF(sz);let w=ctx.measureText(txt).width;if(hasLS&&txt)w-=t.spacing*sz;return w;};
+  const setF=(sz,w)=>{ctx.font=fontStr(sz,w);if(hasLS)ctx.letterSpacing=(t.spacing*sz)+'px';};
+  const meas=(txt,sz,wt)=>{setF(sz,wt);let w=ctx.measureText(txt).width;if(hasLS&&txt)w-=t.spacing*sz;return w;};
   const base=cfg.size*f.h,maxW=cfg.maxW*f.w;
   const fit=(runs)=>{ // runs:[{t,c,k}] k = multiplicador
-    const mk=sz=>{const r=runs.map(x=>({t:x.t,c:x.c,sz:sz*x.k,w:meas(x.t,sz*x.k)}));return{runs:r,w:r.reduce((a,b)=>a+b.w,0),h:Math.max(...r.map(x=>x.sz))};};
+    const mk=sz=>{const r=runs.map(x=>({t:x.t,c:x.c,wt:x.wt,sz:sz*x.k,w:meas(x.t,sz*x.k,x.wt)}));return{runs:r,w:r.reduce((a,b)=>a+b.w,0),h:Math.max(...r.map(x=>x.sz))};};
     let L=mk(base);if(L.w>maxW)L=mk(base*maxW/L.w);return L;
   };
   // Padrão fixo: "AD CAMPINAS - NOME DO SETOR" numa linha (Sede = só "AD CAMPINAS").
   // Se não couber no tamanho padrão, vira duas linhas centralizadas: AD CAMPINAS em cima, setor embaixo, mesmo tamanho.
   let lines;
   if(!sec)lines=[fit([{t:pre,c:t.color,k:1}])];
+  else if(t.sep){ // padrão oficial: prefixo em negrito, " - SETOR" em seminegrito com a cor do setor
+    const one=fit([{t:pre,c:t.color,k:1},{t:' - ',c:t.color,k:1,wt:W2},{t:sec,c:t.colorSetor,k:1,wt:W2}]);
+    if(one.runs[0].sz>=base*.999)lines=[one];
+    else{
+      const mk=sz=>[{t:pre,c:t.color},{t:sec,c:t.colorSetor,wt:W2}].map(x=>{const w=meas(x.t,sz,x.wt);return{runs:[{t:x.t,c:x.c,wt:x.wt,sz,w}],w,h:sz};});
+      lines=mk(base);const mw=Math.max(...lines.map(l=>l.w));if(mw>maxW)lines=mk(base*maxW/mw);
+    }
+  }
   else{
     const one=fit([{t:pre+' - ',c:t.color,k:1},{t:sec,c:t.colorSetor,k:1}]);
     if(one.runs[0].sz>=base*.999)lines=[one];
@@ -264,7 +274,7 @@ function drawText(ctx,f,cfg,t,setor){
   }
   lines=lines.filter(l=>l.w>0);
   const gap=t.gap*base;
-  const capH=l=>l.h*0.74;
+  const capH=l=>l.h*(t.cap||0.74);
   const totH=lines.reduce((a,l)=>a+capH(l),0)+gap*(lines.length-1);
   const cx=cfg.x*f.w,cy=cfg.y*f.h;
   const bw=Math.max(...lines.map(l=>l.w),0);
@@ -281,7 +291,7 @@ function drawText(ctx,f,cfg,t,setor){
   for(const l of lines){
     y+=capH(l);
     let x=cfg.align==='left'?cx:cfg.align==='right'?cx-l.w:cx-l.w/2;
-    for(const r of l.runs){setF(r.sz);ctx.fillStyle=r.c;ctx.fillText(r.t,x,y);x+=r.w+(hasLS&&r.t?t.spacing*r.sz:0);}
+    for(const r of l.runs){setF(r.sz,r.wt);ctx.fillStyle=r.c;ctx.fillText(r.t,x,y);x+=r.w+(hasLS&&r.t?t.spacing*r.sz:0);}
     y+=gap;
   }
   ctx.restore();
@@ -292,25 +302,47 @@ function drawText(ctx,f,cfg,t,setor){
 /* Validação do nome digitado pelo líder */
 const _MIN=['de','da','do','das','dos','e','di','du'];
 function normTxt(s){return(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
-function capitalizar(s){return s.toLocaleLowerCase('pt-BR').split(' ').map((w,i)=>i>0&&_MIN.includes(w)?w:/^(ii|iii|iv|vi|vii|viii|ix)$/.test(w)?w.toUpperCase():w.charAt(0).toLocaleUpperCase('pt-BR')+w.slice(1)).join(' ');}
+function capitalizar(s){return s.toLocaleLowerCase('pt-BR').split(' ').map((w,i)=>i>0&&_MIN.includes(w)?w:i>0&&/^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(w)?w.toUpperCase():w.charAt(0).toLocaleUpperCase('pt-BR')+w.slice(1)).join(' ');}
 function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+const _aceitos=new Set();
+// Numeração de congregações no mesmo bairro: "Parque Amazônia II" (aceita 2, ii, II → II)
+const _SUF=/^(.+?)\s*[-–]?\s+(i{1,3}|iv|vi{0,3}|ix|x|10|[1-9])$/i;
+const _ROM=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+function romano(x){return /^\d+$/.test(x)?_ROM[+x]:x.toUpperCase();}
+function chaveAceita(x){const m=x.match(_SUF);return normTxt(m?m[1]:x).replace(/^(setor|bairro|st) /,'');}
+function capitalizarSe(s){return s===s.toLowerCase()||s===s.toUpperCase()?capitalizar(s):s;}
 function validarSetor(raw,lista,estrito){
   let s=(raw||'').replace(/\s+/g,' ').trim();
   // remove o que o padrão já coloca: "AD Campinas -", "Setor", "Congregação"
-  s=s.replace(/^a\.?\s*d\.?\s*campinas\s*[-–—:]?\s*/i,'').replace(/^(setor|congrega[cç][aã]o)\s*[-–—:]?\s*/i,'').replace(/^[-–—:.\s]+|[-–—:.\s]+$/g,'');
+  s=s.replace(/^a\.?\s*d\.?\s*campinas(\s*goi[aâ]nia)?\s*[-–—:]?\s*/i,'').replace(/^congrega[cç][aã]o\s*[-–—:]?\s*/i,'').replace(/^setor\s*[-–—:]\s*/i,'').replace(/^[-–—:.\s]+|[-–—:.\s]+$/g,'');
+  // abreviações comuns: Jd → Jardim, St → Setor, Pq → Parque, Vl → Vila, Res → Residencial, Cj/Conj → Conjunto
+  const ABR={jd:'Jardim',jdm:'Jardim',st:'Setor',set:'Setor',pq:'Parque',pqe:'Parque',vl:'Vila',res:'Residencial',resid:'Residencial',cj:'Conjunto',conj:'Conjunto'};
+  s=s.replace(/^([A-Za-z]{2,5})\.?\s+/,(m,w)=>ABR[w.toLowerCase()]?ABR[w.toLowerCase()]+' ':m);
   if(!s)return{ok:false,erro:'Digite o nome do seu setor.'};
   if(/[^\p{L}\p{N}\s.'’()-]/u.test(s))return{ok:false,erro:'Use apenas letras, números e espaços — sem emojis ou símbolos.'};
   if(s.length<3)return{ok:false,erro:'Nome muito curto. Escreva o nome completo do setor.'};
   if(s.length>60)return{ok:false,erro:'Nome muito longo (máximo 60 caracteres).'};
   const avisos=[];
   if(lista&&lista.length){
-    const n=normTxt(s),ex=lista.find(x=>normTxt(x)===n);
-    if(ex){if(ex!==s)avisos.push('Ajustado para a grafia oficial.');return{ok:true,nome:ex,avisos};}
-    const tol=Math.max(2,Math.round(n.length*.3));
-    const sug=lista.map(x=>({x,d:lev(normTxt(x),n)})).filter(c=>c.d<=tol).sort((a,b)=>a.d-b.d).map(c=>c.x);
-    lista.forEach(x=>{const nx=normTxt(x);if(!sug.includes(x)&&n.length>=4&&(nx.includes(n)||n.includes(nx)))sug.push(x);});
+    // "Setor Bueno" e "Bueno" contam como o mesmo nome
+    const key=x=>normTxt(x).replace(/^(setor|bairro|st) /,'');
+    const n=key(s),ex=lista.find(x=>key(x)===n);
+    const mS=!ex&&s.match(_SUF);
+    if(mS){ // confere só o nome do bairro e devolve com a numeração
+      const suf=romano(mS[2]),r=validarSetor(mS[1],lista,estrito),c=x=>x+' '+suf;
+      if(r.ok)return{...r,nome:c(r.nome)};
+      return{...r,sugestoes:(r.sugestoes||[]).map(c),manter:r.manter?c(r.manter):undefined};
+    }
+    if(ex){ // mantém o "Setor" que o líder escreveu (Setor Bueno), com a grafia oficial do resto
+      const nm=/^setor /i.test(s)&&!/^setor /i.test(ex)?'Setor '+ex:ex;
+      if(nm!==s)avisos.push('Ajustado para a grafia oficial.');return{ok:true,nome:nm,avisos};}
+    if(!estrito&&_aceitos.has(n))return{ok:true,nome:capitalizarSe(s),avisos};
+    const tol=estrito?Math.max(2,Math.round(n.length*.3)):Math.max(1,Math.round(n.length*.2));
+    const sug=lista.map(x=>({x,d:lev(key(x),n)})).filter(c=>c.d<=tol).sort((a,b)=>a.d-b.d).map(c=>c.x);
+    lista.forEach(x=>{const nx=key(x);if(!sug.includes(x)&&n.length>=5&&nx.length>=6&&(nx.includes(n)||n.includes(nx)))sug.push(x);});
     if(estrito)return{ok:false,erro:sug.length?'Nome não encontrado. Você quis dizer:':'Este setor não está na lista oficial. Confira com a secretaria.',sugestoes:sug.slice(0,4)};
-    avisos.push('Este nome não está na lista oficial — confira a grafia.');
+    // Lista como base (não obrigatória): parecido com um nome conhecido → pergunta; nome próprio da congregação → aceita
+    if(sug.length)return{ok:false,erro:'Confira a grafia. Você quis dizer:',sugestoes:sug.slice(0,3),manter:capitalizarSe(s)};
   }
   let nome=s;
   if(s===s.toLowerCase()||s===s.toUpperCase()){nome=capitalizar(s);if(nome!==s)avisos.push('Ajustamos as maiúsculas e minúsculas.');}
@@ -466,7 +498,7 @@ footer .oline{width:120px;margin:0 auto 16px}
   <section class="panel card">
     <div class="kick">Banners oficiais 2027</div>
     <h2>Seus setores</h2>
-    <p class="help">Escreva um nome por linha. O <b>AD CAMPINAS -</b> entra automaticamente, na fonte e na posição oficiais da arte.</p>
+    <p class="help">Escreva um nome por linha. O <b>AD CAMPINAS GOIÂNIA -</b> entra automaticamente, na fonte e na posição oficiais da arte.</p>
     <div class="ta"><textarea id="setor" placeholder="Vila Rosa&#10;Jardim Aurélia" spellcheck="false"></textarea></div>
     <label class="sw" id="sedeL"><input type="checkbox" id="sede"><span class="tg"></span>Incluir também a versão da Sede</label>
     <button class="btn gold" id="ok">Conferir nomes</button>
@@ -491,7 +523,7 @@ footer .oline{width:120px;margin:0 auto 16px}
   const inp=$('setor'),res=$('res'),acts=$('acts'),tabs=$('tabs'),stage=$('stage');
   if(!STATE.incluirSede)$('sedeL').style.display='none';
   const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-  const mostra=s=>t.prefixo+(s?' - '+(t.upper?s.toLocaleUpperCase('pt-BR'):s):'');
+  const mostra=s=>t.prefixo+' - '+(s?(t.upper?s.toLocaleUpperCase('pt-BR'):s):(t.vazio||''));
   let nomes=null,sel=0;const cans={},btns=[];
   // Celular: iPhone/iPad usa a folha de compartilhar (Salvar imagem → Fotos); Android baixa os PNGs direto (vão para a Galeria).
   const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),AND=/Android/.test(UA);
@@ -553,8 +585,8 @@ footer .oline{width:120px;margin:0 auto 16px}
     res.innerHTML=`<b>${erros.length?`${erros.length} nome(s) precisam de ajuste`:`Tudo certo! ${rs.length+(sede?1:0)} banner(s) por formato`}</b><div class="lst">`+
       (sede?okIt('','Versão da Sede'):'')+
       rs.map((x,i)=>x.r.ok?okIt(x.r.nome,x.r.avisos.join(' ')):
-        `<div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">“${esc(x.l)}”</span><small>${esc(x.r.erro)}</small>${(x.r.sugestoes&&x.r.sugestoes.length)||x.r.dup?`<div class="chips">${(x.r.sugestoes||[]).map(s=>`<button data-i="${i}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}<button data-i="${i}" data-s="" class="rm">remover</button></div>`:''}</div></div>`).join('')+'</div>';
-    res.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const L=linhas();if(b.dataset.s)L[+b.dataset.i]=b.dataset.s;else L.splice(+b.dataset.i,1);inp.value=L.join('\n');validar();});
+        `<div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">“${esc(x.l)}”</span><small>${esc(x.r.erro)}</small>${(x.r.sugestoes&&x.r.sugestoes.length)||x.r.dup?`<div class="chips">${(x.r.sugestoes||[]).map(s=>`<button data-i="${i}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}${x.r.manter?`<button data-i="${i}" data-s="${esc(x.r.manter)}" data-k="1" class="rm">manter “${esc(x.r.manter)}”</button>`:''}<button data-i="${i}" data-s="" class="rm">remover</button></div>`:''}</div></div>`).join('')+'</div>';
+    res.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(b.dataset.k)_aceitos.add(chaveAceita(b.dataset.s));const L=linhas();if(b.dataset.s)L[+b.dataset.i]=b.dataset.s;else L.splice(+b.dataset.i,1);inp.value=L.join('\n');validar();});
     if(erros.length){nomes=null;render();return;}
     inp.value=rs.map(x=>x.r.nome).join('\n');
     nomes=[...(sede?['']:[]),...rs.map(x=>x.r.nome)];sel=0;
@@ -610,7 +642,7 @@ footer .oline{width:120px;margin:0 auto 16px}
 
 <!-- ===== Editor ===== -->
 <script>
-const DB={_db:null,open(){return this._db||(this._db=new Promise((r,j)=>{const q=indexedDB.open('banners2027-v5',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error);}));},
+const DB={_db:null,open(){return this._db||(this._db=new Promise((r,j)=>{const q=indexedDB.open('banners2027-v6',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error);}));},
   async get(k){try{const db=await this.open();return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);});}catch(e){return null;}},
   async set(k,v){try{const db=await this.open();return await new Promise(r=>{const x=db.transaction('kv','readwrite');x.objectStore('kv').put(v,k);x.oncomplete=r;x.onerror=r;});}catch(e){}}};
 
@@ -778,7 +810,7 @@ async function boot(load=true){
   {const d=defaults();FORMATS.forEach(f=>{const x=S.formats[f.id]||(S.formats[f.id]=d.formats[f.id]),dc=d.formats[f.id].cfg;
     x.cfg={...dc,...x.cfg,logo:{...dc.logo,...(x.cfg||{}).logo},cov:{...dc.cov,...(x.cfg||{}).cov}};});}
   logoImg=S.logo?await loadImg(S.logo):null;renderLogo();
-  S.typo.prefixo='AD CAMPINAS';S.typo.layout='inline'; // padrão obrigatório
+  S.typo.prefixo='AD CAMPINAS GOIÂNIA';S.typo.layout='inline'; // padrão obrigatório (modelo oficial)
   for(const k in imgs)delete imgs[k];
   for(const f of FORMATS){const s=S.formats[f.id];if(s.img)imgs[f.id]=await loadImg(s.img);}
   if(!imgs[active]){const first=FORMATS.find(f=>imgs[f.id]);if(first)active=first.id;}
