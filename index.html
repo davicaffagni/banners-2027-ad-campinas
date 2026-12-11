@@ -483,7 +483,7 @@ function makeZip(files){
 (()=>{const raiz=document.getElementById('raiz'),MOLDE=raiz.innerHTML,cache={ad:STATE};let atual=null,ocupado=false;
 const marcar=(p,ld)=>document.querySelectorAll('.abas a[data-p]').forEach(a=>{a.classList.toggle('on',a.dataset.p===p);a.classList.toggle('load',!!ld&&a.dataset.p===p);});
 async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
-  try{if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json').then(r=>{if(!r.ok)throw 0;return r.json();});}
+  try{if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json?v=17c32c4e33').then(r=>{if(!r.ok)throw 0;return r.json();});}
     STATE=cache[p];raiz.innerHTML=MOLDE;
     for(const[sel,prop,val]of(STATE.ui||[])){const el=raiz.querySelector(sel);if(el)el[prop]=val;}
     marcar(p);atual=p;await iniciar();}

@@ -68,17 +68,17 @@ ABAS = ('<a href="#ad" data-p="ad" class="on">AD Campinas</a><a href="#conemad" 
 CON = WEB / 'conemad'
 POS_C = {**POS, 'perfil': {'x': .5, 'y': .785, 'size': .03, 'maxW': .44, 'align': 'center', 'logo': OFF}}
 CONEMAD = {**DEFAULTS, 'logo': data_url('logo-conemad.png'), 'titulo': '2027 · Ano do Aperfeiçoamento — CONEMAD-GO',
-    'marca': 'CONEMAD-GO',
-    'zipNome': 'Banners-CONEMAD-GO-2027.zip', 'incluirSede': False, 'estrito': True, 'exemplo': 'Seu Setor',
-    # mesma base do portal: setores/bairros e cidades de Goiás
+    'marca': 'CONEMAD-GO', 'msgFora': 'Não encontramos esta cidade de Goiás. Confira a grafia (use só o nome da cidade).',
+    'zipNome': 'Banners-CONEMAD-GO-2027.zip', 'incluirSede': False, 'estrito': True, 'exemplo': 'Sua Cidade',
+    'setores': [n.strip() for n in (WEB / 'cidades-go.txt').read_text(encoding='utf-8').splitlines() if n.strip()],
     'typo': {**DEFAULTS['typo'], 'prefixo': '', 'vazio': ''},
     'formats': {k: {'img': 'data:image/jpeg;base64,' + base64.b64encode((CON / v).read_bytes()).decode(),
                     'cfg': {**POS_C[k], 'cov': {'on': False, 'x': .5, 'y': .9, 'w': .09, 'h': .1}}} for k, v in ARTS.items()},
     # textos da página que mudam nesta aba: [seletor, propriedade, valor]
     'ui': [['.brand', 'innerHTML', '<span class="oline"></span>CONEMAD-GO<span class="oline"></span>'],
-           ['.panel h2', 'textContent', 'Seu setor ou sua cidade'],
-           ['.panel .help', 'innerHTML', 'Escreva o nome do setor ou da cidade de Goiás, um por linha. Entra só o nome, na fonte e na posição oficiais da arte. Para várias igrejas no mesmo lugar, use I, II, III.'],
-           ['#setor', 'placeholder', 'Vila Rosa\nCaldas Novas'],
+           ['.panel h2', 'textContent', 'Sua cidade'],
+           ['.panel .help', 'innerHTML', 'Só o nome da cidade de Goiás, na fonte e na posição oficiais da arte. Para várias igrejas na mesma cidade, use I, II, III.'],
+           ['#setor', 'placeholder', 'Caldas Novas\nItaberaí'],
            ['footer', 'innerHTML', '<div class="oline"></div>CONEMAD-GO · 2027 Ano do Aperfeiçoamento · Efésios 4:13']]}
 
 # o código do portal vira uma função para poder reiniciar ao trocar de aba
@@ -88,7 +88,7 @@ pjs = 'var iniciar=async()=>{' + pjs[len('(async()=>{'):-len('})();')] + '};'
 TROCA = """(()=>{const raiz=document.getElementById('raiz'),MOLDE=raiz.innerHTML,cache={ad:STATE};let atual=null,ocupado=false;
 const marcar=(p,ld)=>document.querySelectorAll('.abas a[data-p]').forEach(a=>{a.classList.toggle('on',a.dataset.p===p);a.classList.toggle('load',!!ld&&a.dataset.p===p);});
 async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
-  try{if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json').then(r=>{if(!r.ok)throw 0;return r.json();});}
+  try{if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json?v=__VER__').then(r=>{if(!r.ok)throw 0;return r.json();});}
     STATE=cache[p];raiz.innerHTML=MOLDE;
     for(const[sel,prop,val]of(STATE.ui||[])){const el=raiz.querySelector(sel);if(el)el[prop]=val;}
     marcar(p);atual=p;await iniciar();}
@@ -98,11 +98,14 @@ document.addEventListener('click',e=>{const a=e.target.closest('.abas a[data-p]'
 abrir(location.hash==='#conemad'?'conemad':'ad');})();"""
 
 body = fill(block('portal-body').replace('{{abas}}', ABAS))
+import hashlib
+CJSON = json.dumps(CONEMAD, ensure_ascii=False)
+TROCA = TROCA.replace('__VER__', hashlib.md5(CJSON.encode()).hexdigest()[:10])  # versão nova sempre fura o cache
 index = (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
          f'<title>{html.escape(DEFAULTS["titulo"])}</title><style>{fill(block("portal-css"))}</style></head><body>\n'
          f'<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>var STATE={js(DEFAULTS)};{pjs}\n{TROCA}</script></body></html>')
 (ROOT / 'index.html').write_text(index, encoding='utf-8')
-(ROOT / 'conemad.json').write_text(json.dumps(CONEMAD, ensure_ascii=False), encoding='utf-8')
+(ROOT / 'conemad.json').write_text(CJSON, encoding='utf-8')
 # link antigo da página separada leva para a aba CONEMAD do portal
 (ROOT / 'conemad.html').write_text('<!doctype html><meta charset="utf-8"><title>CONEMAD-GO</title>'
     '<meta http-equiv="refresh" content="0;url=index.html#conemad"><script>location.replace("index.html#conemad")</script>', encoding='utf-8')
