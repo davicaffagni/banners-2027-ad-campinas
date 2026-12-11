@@ -396,6 +396,11 @@ button{font:inherit;cursor:pointer}
 .brand{display:flex;align-items:center;justify-content:center;gap:16px;font-weight:800;letter-spacing:.45em;font-size:12px;color:var(--brown);text-transform:uppercase}
 .hero .brand .oline{width:70px;margin:0;flex:none}.brand{white-space:nowrap}
 .hero-logo{display:block;margin:0 auto 14px;height:92px;width:auto;filter:drop-shadow(0 8px 18px rgba(140,54,4,.25))}
+/* logo animada (logoGlobo): globo gira no eixo, trigo balança */
+.hero-logo.lg{width:102px}.hero-logo.lg svg{display:block;width:100%;height:100%}
+.lg-trigo{transform-box:view-box;transform-origin:376px 628px;animation:lgTrigo 4.5s ease-in-out infinite}
+@keyframes lgTrigo{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.6deg)}}
+@media (prefers-reduced-motion:reduce){.lg-trigo{animation:none}}
 .gems{position:relative;width:min(700px,92%);margin:22px auto 0}
 .gems{--pd:url({{pedras}});animation:float 7s ease-in-out infinite}
 .gems img{width:100%;display:block;-webkit-box-reflect:below -2px linear-gradient(transparent 62%,rgba(255,255,255,.28))}
@@ -559,7 +564,8 @@ footer .oline{width:120px;margin:0 auto 16px}
 (async()=>{
   document.title=STATE.titulo;
   const $=id=>document.getElementById(id);
-  if(STATE.logo){const im=document.createElement('img');im.className='hero-logo';im.alt=STATE.marca||'AD Campinas';im.src=STATE.logo;document.querySelector('.brand').before(im);}
+  if(STATE.logoAnim&&typeof logoGlobo==='function'){const d=document.createElement('div');d.className='hero-logo lg';logoGlobo(d,STATE.logoAnim.src,STATE.logoAnim.coef);document.querySelector('.brand').before(d);}
+  else if(STATE.logo){const im=document.createElement('img');im.className='hero-logo';im.alt=STATE.marca||'AD Campinas';im.src=STATE.logo;document.querySelector('.brand').before(im);}
   const t=STATE.typo;await aplicarFonte(t);
   const imgs={};for(const f of FORMATS){const s=STATE.formats[f.id];if(s&&s.img)imgs[f.id]=await loadImg(s.img);}
   const fmts=FORMATS.filter(f=>imgs[f.id]);const LOGO=STATE.logo?await loadImg(STATE.logo):null;

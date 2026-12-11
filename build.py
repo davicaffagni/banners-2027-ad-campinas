@@ -121,6 +121,15 @@ DEFAULTS['extra'] = ('<div class="cd"><div class="kick">Para as redes sociais</d
     f'<a class="btn dark cr-b" href="{_C}Carrossel-Aperfeicoamento-Stories.zip" download>Baixar versão stories (.zip)</a>'
     '<small>Poste os slides na ordem, de 1 a 8, como carrossel no Instagram ou Facebook.</small></div>')
 
+# Logo AD Campinas animada no topo (camadas em drive/web/logo-anim, feitas a partir de logo-adcampinas.png).
+# Só nas abas da AD (AD Campinas, Natal, Ano Novo); a CONEMAD-GO continua com a logo dela, parada.
+LOGO_ANIM = {'src': {k: data_url(f'logo-anim/{v}') for k, v in (('aneis', 'aneis.webp'), ('disco', 'disco.png'), ('trigo', 'trigo.png'))},
+             'coef': json.loads((WEB / 'logo-anim' / 'perfil.json').read_text())['coef']}
+LOGO_JS = (WEB / 'logo-anim' / 'logo.js').read_text(encoding='utf-8')
+DEFAULTS['logoAnim'] = LOGO_ANIM
+for f in FESTAS.values():
+    f['logoAnim'] = LOGO_ANIM
+
 # o código do portal vira uma função para poder reiniciar ao trocar de aba
 pjs = block('portal-js').strip()
 assert pjs.startswith('(async()=>{') and pjs.endswith('})();')
@@ -161,7 +170,7 @@ FJSON = {k: json.dumps(v, ensure_ascii=False) for k, v in FESTAS.items()}
 TROCA = TROCA.replace('__VER__', hashlib.md5((CJSON + ''.join(FJSON.values())).encode()).hexdigest()[:10])  # versão nova sempre fura o cache
 index = (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
          f'<title>{html.escape(DEFAULTS["titulo"])}</title><style>{fill(block("portal-css"))}</style></head><body>\n'
-         f'<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>var STATE={js(DEFAULTS)};{pjs}\n{TROCA}</script><script>{BRILHO}</script></body></html>')
+         f'<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>{LOGO_JS}\nvar STATE={js(DEFAULTS)};{pjs}\n{TROCA}</script><script>{BRILHO}</script></body></html>')
 (ROOT / 'index.html').write_text(index, encoding='utf-8')
 (ROOT / 'conemad.json').write_text(CJSON, encoding='utf-8')
 for k, v in FJSON.items():
