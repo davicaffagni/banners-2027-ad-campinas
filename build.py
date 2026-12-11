@@ -63,7 +63,7 @@ editor = src.replace('<script id="core">', inject + '<script id="core">', 1)
 DRIVE = 'https://drive.google.com/drive/folders/1gxvuN3mobyHK-Ow01GV7lzmCzjIXinJT'
 # Endereço do Apps Script (apps-script/COMO-INSTALAR.md). Vazio = botão "Gerar pasta no Drive" escondido.
 import os
-DRIVE_API = os.environ.get('DRIVE_API', '')
+DRIVE_API = os.environ.get('DRIVE_API', 'https://script.google.com/macros/s/AKfycbxizXoiJifI8ehcjPkaqLFgmW5bIlnXzFW6J17Lpc1hKxTE4p_9mw_jeqxd6NTfOieJ/exec')  # Drive da conta davicaffagnicb
 DEFAULTS['driveApi'] = DRIVE_API
 ABAS = ('<a href="#ad" data-p="ad" class="on">AD Campinas</a><a href="#conemad" data-p="conemad">CONEMAD-GO</a>'
         f'<a class="drive" href="{DRIVE}" target="_blank" rel="noopener">Artes prontas no Drive</a>')
