@@ -324,8 +324,9 @@ function validarSetor(raw,lista,estrito){
   if(s.length>60)return{ok:false,erro:'Nome muito longo (máximo 60 caracteres).'};
   const avisos=[];
   if(lista&&lista.length){
-    // "Setor Bueno" e "Bueno" contam como o mesmo nome
-    const key=x=>normTxt(x).replace(/^(setor|bairro|st) /,'');
+    // "Setor Bueno" e "Bueno" contam como o mesmo nome; o prefixo (Setor/Bairro) segue o que o líder escreveu
+    const PRE=/^(setor|bairro|st) /i,key=x=>normTxt(x).replace(/^(setor|bairro|st) /,'');
+    const pref=(s.match(/^(setor|bairro) /i)||[''])[0],mostrar=x=>pref?capitalizar(pref.trim())+' '+x.replace(PRE,''):x.replace(PRE,'');
     const n=key(s),ex=lista.find(x=>key(x)===n);
     const mS=!ex&&s.match(_SUF);
     if(mS){ // confere só o nome do bairro e devolve com a numeração
@@ -333,14 +334,16 @@ function validarSetor(raw,lista,estrito){
       if(r.ok)return{...r,nome:c(r.nome)};
       return{...r,sugestoes:(r.sugestoes||[]).map(c),manter:r.manter?c(r.manter):undefined};
     }
-    if(ex){ // mantém o "Setor" que o líder escreveu (Setor Bueno), com a grafia oficial do resto
-      const nm=/^setor /i.test(s)&&!/^setor /i.test(ex)?'Setor '+ex:ex;
-      if(nm!==s)avisos.push('Ajustado para a grafia oficial.');return{ok:true,nome:nm,avisos};}
+    if(ex){const nm=mostrar(ex);if(nm!==s)avisos.push('Ajustado para a grafia oficial.');return{ok:true,nome:nm,avisos};}
     if(!estrito&&_aceitos.has(n))return{ok:true,nome:capitalizarSe(s),avisos};
-    const tol=estrito?Math.max(2,Math.round(n.length*.3)):Math.max(1,Math.round(n.length*.2));
-    const sug=lista.map(x=>({x,d:lev(key(x),n)})).filter(c=>c.d<=tol).sort((a,b)=>a.d-b.d).map(c=>c.x);
-    lista.forEach(x=>{const nx=key(x);if(!sug.includes(x)&&n.length>=5&&nx.length>=6&&(nx.includes(n)||n.includes(nx)))sug.push(x);});
-    if(estrito)return{ok:false,erro:sug.length?'Nome não encontrado. Você quis dizer:':'Este setor não está na lista oficial. Confira com a secretaria.',sugestoes:sug.slice(0,4)};
+    // sugestões: só as mais próximas (até 25% de diferença e no máx. 1 letra a mais que a melhor), sem repetir
+    const tol=Math.max(2,Math.round(n.length*.25));
+    const cs=lista.map(x=>({x,d:lev(key(x),n)})).filter(c=>c.d<=tol).sort((a,b)=>a.d-b.d);
+    let sug=cs.filter(c=>c.d<=cs[0]?.d+1).map(c=>c.x);
+    // nomes da base que contêm o que foi digitado (Monte Sião → Residencial Monte Sião) vêm primeiro
+    if(n.length>=5)sug=[...lista.filter(x=>{const nx=key(x);return nx!==n&&nx.length>=6&&(nx.includes(n)||(!sug.length&&n.includes(nx)));}).slice(0,3),...sug];
+    sug=[...new Map(sug.map(x=>[key(x),mostrar(x)])).values()];
+    if(estrito)return{ok:false,erro:sug.length?'Nome não encontrado. Você quis dizer:':'Este nome não está na base de setores e cidades de Goiás. Confira a grafia ou peça a inclusão à secretaria.',sugestoes:sug.slice(0,4)};
     // Lista como base (não obrigatória): parecido com um nome conhecido → pergunta; nome próprio da congregação → aceita
     if(sug.length)return{ok:false,erro:'Confira a grafia. Você quis dizer:',sugestoes:sug.slice(0,3),manter:capitalizarSe(s)};
   }
