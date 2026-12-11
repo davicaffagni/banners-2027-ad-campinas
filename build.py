@@ -34,7 +34,7 @@ POS = {
     'perfil':   {'x': .5046, 'y': .715, 'size': .045, 'maxW': .44, 'align': 'center', 'logo': {'on': True, 'x': .5046, 'y': .43, 'size': .36}},
 }
 DEFAULTS = {
-    'logo': data_url('logo-adcampinas.png'), 'titulo': '2027 · Ano do Aperfeiçoamento — AD Campinas', 'incluirSede': True, 'estrito': True,
+    'logo': data_url('logo-adcampinas.png'), 'titulo': '2027 · Ano do Aperfeiçoamento — AD Campinas', 'incluirSede': False, 'estrito': True,
     # Base de nomes: bairros de Goiânia (Wikipédia) e Aparecida (OpenStreetMap) + 246 municípios de Goiás (IBGE).
     # Só nomes desta base são aceitos (com numeração I, II, III). Nomes que faltarem: drive/web/setores-extra.txt.
     'setores': sorted({n.strip() for f in ('setores-go.txt', 'setores-extra.txt') for n in (WEB / f).read_text(encoding='utf-8').splitlines() if n.strip() and not n.startswith('#')}),
