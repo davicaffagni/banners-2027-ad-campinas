@@ -68,17 +68,17 @@ ABAS = ('<a href="#ad" data-p="ad" class="on">AD Campinas</a><a href="#conemad" 
 CON = WEB / 'conemad'
 POS_C = {**POS, 'perfil': {'x': .5, 'y': .785, 'size': .03, 'maxW': .44, 'align': 'center', 'logo': OFF}}
 CONEMAD = {**DEFAULTS, 'logo': data_url('logo-conemad.png'), 'titulo': '2027 · Ano do Aperfeiçoamento — CONEMAD-GO',
-    'marca': 'CONEMAD-GO', 'msgFora': 'Não encontramos esta cidade de Goiás. Confira a grafia (use só o nome da cidade).',
-    'zipNome': 'Banners-CONEMAD-GO-2027.zip', 'incluirSede': False, 'estrito': True, 'exemplo': 'Sua Cidade',
-    'setores': [n.strip() for n in (WEB / 'cidades-go.txt').read_text(encoding='utf-8').splitlines() if n.strip()],
+    'marca': 'CONEMAD-GO',
+    'zipNome': 'Banners-CONEMAD-GO-2027.zip', 'incluirSede': False, 'estrito': True, 'exemplo': 'Seu Setor',
+    # mesma base do portal: setores/bairros e cidades de Goiás
     'typo': {**DEFAULTS['typo'], 'prefixo': '', 'vazio': ''},
     'formats': {k: {'img': 'data:image/jpeg;base64,' + base64.b64encode((CON / v).read_bytes()).decode(),
                     'cfg': {**POS_C[k], 'cov': {'on': False, 'x': .5, 'y': .9, 'w': .09, 'h': .1}}} for k, v in ARTS.items()},
     # textos da página que mudam nesta aba: [seletor, propriedade, valor]
     'ui': [['.brand', 'innerHTML', '<span class="oline"></span>CONEMAD-GO<span class="oline"></span>'],
-           ['.panel h2', 'textContent', 'Sua cidade'],
-           ['.panel .help', 'innerHTML', 'Só o nome da cidade de Goiás, na fonte e na posição oficiais da arte. Para várias igrejas na mesma cidade, use I, II, III.'],
-           ['#setor', 'placeholder', 'Caldas Novas\nItaberaí'],
+           ['.panel h2', 'textContent', 'Seu setor ou sua cidade'],
+           ['.panel .help', 'innerHTML', 'Escreva o nome do setor ou da cidade de Goiás, um por linha. Entra só o nome, na fonte e na posição oficiais da arte. Para várias igrejas no mesmo lugar, use I, II, III.'],
+           ['#setor', 'placeholder', 'Vila Rosa\nCaldas Novas'],
            ['footer', 'innerHTML', '<div class="oline"></div>CONEMAD-GO · 2027 Ano do Aperfeiçoamento · Efésios 4:13']]}
 
 # o código do portal vira uma função para poder reiniciar ao trocar de aba
