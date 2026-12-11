@@ -491,6 +491,7 @@ footer .oline{width:120px;margin:0 auto 16px}
 .abas a.on{background:var(--brown);color:#fff;box-shadow:none}
 .abas a.drive{background:linear-gradient(135deg,#f6d27a,#c8902e);color:#3a1a07;box-shadow:0 6px 14px rgba(140,54,4,.18)}
 .abas a.drive::before{content:"⬇ "}
+.abas a.load{opacity:.6;pointer-events:none}.abas a.load::after{content:" …"}
 @media (max-width:560px){.abas a{font-size:10.5px;padding:9px 13px;letter-spacing:.08em}}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (max-width:1000px){.app{grid-template-columns:1fr}.panel{position:static}.steps{margin:22px 14px 0}.steps li span{display:none}}
@@ -574,7 +575,7 @@ footer .oline{width:120px;margin:0 auto 16px}
   if(cv.length){stage.insertAdjacentHTML('beforeend','<div class="cv-t"><div class="kick">Para as páginas do setor</div><h4>Capas e foto de perfil</h4></div>');const r=document.createElement('div');r.className='row-cv';cv.forEach(f=>r.appendChild(mk(f,'cv'+(f.w===f.h?' round':''))));stage.appendChild(r);}
   if(!fmts.length)stage.insertAdjacentHTML('beforeend','<div class="empty">Nenhuma arte disponível neste portal.</div>');
   const linhas=()=>inp.value.split('\n').map(s=>s.trim()).filter(Boolean);
-  const exemplo=()=>{const l=linhas()[0];if(!l)return 'Seu Setor';const r=validarSetor(l,STATE.setores,false);return r.ok?r.nome:'Seu Setor';};
+  const exemplo=()=>{const l=linhas()[0];const ex=STATE.exemplo||'Seu Setor';if(!l)return ex;const r=validarSetor(l,STATE.setores,false);return r.ok?r.nome:ex;};
   const steps=n=>[1,2,3].forEach(i=>{$('st'+i).className=i<n?'done':i===n?'on':'';});
   const render=()=>{
     const nome=nomes?nomes[sel]:exemplo();

@@ -59,39 +59,52 @@ inject = f'<script>window.__ASSETS={js(ASSETS)};window.__DEFAULTS={js(DEFAULTS)}
 editor = src.replace('<script id="core">', inject + '<script id="core">', 1)
 (ROOT / 'gerador.html').write_text(editor, encoding='utf-8')
 
-# 2) Portais: AD Campinas (index.html) e CONEMAD-GO (conemad.html), com abas entre eles e o link do Drive
+# 2) Portal único (index.html) com abas: AD Campinas (já carregada) e CONEMAD-GO (baixada ao abrir a aba, conemad.json)
 DRIVE = 'https://drive.google.com/drive/folders/1gxvuN3mobyHK-Ow01GV7lzmCzjIXinJT'
-def abas(ativa):
-    a = lambda href, nome, k: f'<a href="{href}"{" class=\"on\"" if k == ativa else ""}>{nome}</a>'
-    return (a('index.html', 'AD Campinas', 'ad') + a('conemad.html', 'CONEMAD-GO', 'conemad')
-            + f'<a class="drive" href="{DRIVE}" target="_blank" rel="noopener">Artes prontas no Drive</a>')
+ABAS = ('<a href="#ad" data-p="ad" class="on">AD Campinas</a><a href="#conemad" data-p="conemad">CONEMAD-GO</a>'
+        f'<a class="drive" href="{DRIVE}" target="_blank" rel="noopener">Artes prontas no Drive</a>')
 
 # CONEMAD-GO: mesmas artes oficiais com logo e presidente da CONEMAD-GO (conemad_artes.py); no cabeçalho só o nome da cidade
 CON = WEB / 'conemad'
 POS_C = {**POS, 'perfil': {'x': .5, 'y': .785, 'size': .03, 'maxW': .44, 'align': 'center', 'logo': OFF}}
 CONEMAD = {**DEFAULTS, 'logo': data_url('logo-conemad.png'), 'titulo': '2027 · Ano do Aperfeiçoamento — CONEMAD-GO',
-    'marca': 'CONEMAD-GO', 'msgFora': 'Não encontramos esta cidade de Goiás. Confira a grafia (use só o nome da cidade).', 'zipNome': 'Banners-CONEMAD-GO-2027.zip', 'incluirSede': False, 'estrito': True,
+    'marca': 'CONEMAD-GO', 'msgFora': 'Não encontramos esta cidade de Goiás. Confira a grafia (use só o nome da cidade).',
+    'zipNome': 'Banners-CONEMAD-GO-2027.zip', 'incluirSede': False, 'estrito': True, 'exemplo': 'Sua Cidade',
     'setores': [n.strip() for n in (WEB / 'cidades-go.txt').read_text(encoding='utf-8').splitlines() if n.strip()],
     'typo': {**DEFAULTS['typo'], 'prefixo': '', 'vazio': ''},
     'formats': {k: {'img': 'data:image/jpeg;base64,' + base64.b64encode((CON / v).read_bytes()).decode(),
-                    'cfg': {**POS_C[k], 'cov': {'on': False, 'x': .5, 'y': .9, 'w': .09, 'h': .1}}} for k, v in ARTS.items()}}
-TEXTOS_C = [('<span class="oline"></span>AD Campinas<span class="oline"></span>', '<span class="oline"></span>CONEMAD-GO<span class="oline"></span>'),
-    ('<h2>Seus setores</h2>', '<h2>Sua cidade</h2>'),
-    ('O <b>AD CAMPINAS GOIÂNIA -</b> entra automaticamente, na fonte e na posição oficiais da arte.',
-     'Só o nome da cidade de Goiás, na fonte e na posição oficiais da arte. Para várias igrejas na mesma cidade, use I, II, III.'),
-    ('placeholder="Vila Rosa&#10;Jardim Aurélia"', 'placeholder="Caldas Novas&#10;Itaberaí"'),
-    ('<footer><div class="oline"></div>AD Campinas ·', '<footer><div class="oline"></div>CONEMAD-GO ·')]
+                    'cfg': {**POS_C[k], 'cov': {'on': False, 'x': .5, 'y': .9, 'w': .09, 'h': .1}}} for k, v in ARTS.items()},
+    # textos da página que mudam nesta aba: [seletor, propriedade, valor]
+    'ui': [['.brand', 'innerHTML', '<span class="oline"></span>CONEMAD-GO<span class="oline"></span>'],
+           ['.panel h2', 'textContent', 'Sua cidade'],
+           ['.panel .help', 'innerHTML', 'Só o nome da cidade de Goiás, na fonte e na posição oficiais da arte. Para várias igrejas na mesma cidade, use I, II, III.'],
+           ['#setor', 'placeholder', 'Caldas Novas\nItaberaí'],
+           ['footer', 'innerHTML', '<div class="oline"></div>CONEMAD-GO · 2027 Ano do Aperfeiçoamento · Efésios 4:13']]}
 
-def portal(state, ativa, textos=()):
-    body = fill(block('portal-body').replace('{{abas}}', abas(ativa)))
-    for a, b in textos:
-        assert a in body, a
-        body = body.replace(a, b)
-    return (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{html.escape(state["titulo"])}</title><style>{fill(block("portal-css"))}</style></head><body>\n'
-            f'{body}\n<script>{block("core")}</script><script>const STATE={js(state)};{block("portal-js")}</script></body></html>')
+# o código do portal vira uma função para poder reiniciar ao trocar de aba
+pjs = block('portal-js').strip()
+assert pjs.startswith('(async()=>{') and pjs.endswith('})();')
+pjs = 'var iniciar=async()=>{' + pjs[len('(async()=>{'):-len('})();')] + '};'
+TROCA = """(()=>{const raiz=document.getElementById('raiz'),MOLDE=raiz.innerHTML,cache={ad:STATE};let atual=null,ocupado=false;
+const marcar=(p,ld)=>document.querySelectorAll('.abas a[data-p]').forEach(a=>{a.classList.toggle('on',a.dataset.p===p);a.classList.toggle('load',!!ld&&a.dataset.p===p);});
+async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
+  try{if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json').then(r=>{if(!r.ok)throw 0;return r.json();});}
+    STATE=cache[p];raiz.innerHTML=MOLDE;
+    for(const[sel,prop,val]of(STATE.ui||[])){const el=raiz.querySelector(sel);if(el)el[prop]=val;}
+    marcar(p);atual=p;await iniciar();}
+  catch(e){marcar(atual);alert('Não foi possível abrir esta aba. Confira a internet e tente de novo.');}
+  finally{ocupado=false;}}
+document.addEventListener('click',e=>{const a=e.target.closest('.abas a[data-p]');if(!a)return;e.preventDefault();history.replaceState(null,'','#'+a.dataset.p);abrir(a.dataset.p);});
+abrir(location.hash==='#conemad'?'conemad':'ad');})();"""
 
-(ROOT / 'index.html').write_text(portal(DEFAULTS, 'ad'), encoding='utf-8')
-(ROOT / 'conemad.html').write_text(portal(CONEMAD, 'conemad', TEXTOS_C), encoding='utf-8')
-for n in ('gerador.html', 'index.html', 'conemad.html'):
+body = fill(block('portal-body').replace('{{abas}}', ABAS))
+index = (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+         f'<title>{html.escape(DEFAULTS["titulo"])}</title><style>{fill(block("portal-css"))}</style></head><body>\n'
+         f'<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>var STATE={js(DEFAULTS)};{pjs}\n{TROCA}</script></body></html>')
+(ROOT / 'index.html').write_text(index, encoding='utf-8')
+(ROOT / 'conemad.json').write_text(json.dumps(CONEMAD, ensure_ascii=False), encoding='utf-8')
+# link antigo da página separada leva para a aba CONEMAD do portal
+(ROOT / 'conemad.html').write_text('<!doctype html><meta charset="utf-8"><title>CONEMAD-GO</title>'
+    '<meta http-equiv="refresh" content="0;url=index.html#conemad"><script>location.replace("index.html#conemad")</script>', encoding='utf-8')
+for n in ('gerador.html', 'index.html', 'conemad.json'):
     print(n, round((ROOT / n).stat().st_size / 1e6, 2), 'MB')
