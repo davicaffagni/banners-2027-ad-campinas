@@ -139,6 +139,21 @@ document.addEventListener('click',e=>{const a=e.target.closest('.abas a[data-p]'
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 abrir('ad');})(); // sempre abre na aba AD Campinas"""
 
+# Brilho do título da capa em momentos sorteados: reflexo a cada 5–11 s e faíscas a cada 1,5–4 s,
+# sempre em pontos que caem sobre as letras (lidos dos pixels da imagem). Funciona também depois de trocar de aba.
+BRILHO = """(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const r=(a,b)=>a+Math.random()*(b-a);let pts=null,src='';
+function pontos(img){if(src===img.src&&pts)return pts;src=img.src;pts=[];const W=160,H=Math.round(W*img.naturalHeight/img.naturalWidth)||1;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(d[(j*W+i)*4+3]>200)pts.push([i/W,j/H]);return pts;}
+function alvo(){const t=document.querySelector('.hero .tw');if(!t)return null;const img=t.querySelector('img');
+  if(!img.complete||!img.naturalWidth)return null;t.style.setProperty('--tm','url("'+img.src+'")');return [t,img];}
+function varrer(){const a=alvo();if(a){const t=a[0];t.style.setProperty('--ang',r(95,125)+'deg');t.style.setProperty('--dur',r(1.2,2.2)+'s');
+  t.classList.remove('go');void t.offsetWidth;t.classList.add('go');}setTimeout(varrer,r(5000,11000));}
+function faisca(){const a=alvo();if(a){const p=pontos(a[1]);if(p.length){const q=p[Math.floor(Math.random()*p.length)],g=document.createElement('i');
+  g.className='gl';g.style.left=q[0]*100+'%';g.style.top=q[1]*100+'%';g.style.setProperty('--s',r(.55,1.1));a[0].appendChild(g);setTimeout(()=>g.remove(),1200);}}
+  setTimeout(faisca,r(1500,4000));}
+setTimeout(varrer,r(1500,4000));setTimeout(faisca,r(800,2000));})();"""
 body = fill(block('portal-body').replace('{{abas}}', ABAS))
 import hashlib
 CJSON = json.dumps(CONEMAD, ensure_ascii=False)
@@ -146,7 +161,7 @@ FJSON = {k: json.dumps(v, ensure_ascii=False) for k, v in FESTAS.items()}
 TROCA = TROCA.replace('__VER__', hashlib.md5((CJSON + ''.join(FJSON.values())).encode()).hexdigest()[:10])  # versão nova sempre fura o cache
 index = (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
          f'<title>{html.escape(DEFAULTS["titulo"])}</title><style>{fill(block("portal-css"))}</style></head><body>\n'
-         f'<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>var STATE={js(DEFAULTS)};{pjs}\n{TROCA}</script></body></html>')
+         f'<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>var STATE={js(DEFAULTS)};{pjs}\n{TROCA}</script><script>{BRILHO}</script></body></html>')
 (ROOT / 'index.html').write_text(index, encoding='utf-8')
 (ROOT / 'conemad.json').write_text(CJSON, encoding='utf-8')
 for k, v in FJSON.items():
