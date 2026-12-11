@@ -444,6 +444,8 @@ textarea::placeholder{color:#d5bba6;font-weight:300}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chips button{border:1px solid #efcdb9;background:#fff;color:#a8431c;border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:800}
 .chips button:hover{background:var(--brown);border-color:var(--brown);color:#fff}.chips .rm{color:var(--mut);border-color:#eadccf;font-weight:300}
+.dl .btn.drv{margin-top:12px;background:#fff;color:var(--brown);box-shadow:inset 0 0 0 1.5px var(--brown)}.dl .btn.drv:hover{background:var(--brown);color:#fff}.dl .btn.drv:disabled{opacity:.7;cursor:wait}
+.drv-res{margin-top:10px;text-align:left}.drv-res .chips a{display:inline-block;border:1px solid #efcdb9;background:#fff;color:#a8431c;border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:800;text-decoration:none}
 .dl{display:none;margin-top:14px;text-align:center}.dl .lnk{display:none;margin:10px auto 0;background:none;border:0;color:var(--brown);font-size:13px;text-decoration:underline;cursor:pointer}.mob .dl .lnk{display:block}.dl .tip{display:none}.mob .dl .tip{display:block}.dl small{display:block;color:var(--mut);margin-top:8px;font-size:12.5px}
 /* ---------- VITRINE ---------- */
 .show{min-width:0;padding:26px 26px 30px}
@@ -517,7 +519,7 @@ footer .oline{width:120px;margin:0 auto 16px}
     <label class="sw" id="sedeL"><input type="checkbox" id="sede"><span class="tg"></span>Incluir também a versão da Sede</label>
     <button class="btn gold" id="ok">Conferir nomes</button>
     <div class="res" id="res"></div>
-    <div class="dl" id="acts"><button class="btn dark" id="all">Baixar todos (.zip)</button><small id="cont"></small><small class="tip" id="tip"></small><button class="lnk" id="zip">ou baixar tudo em .zip</button></div>
+    <div class="dl" id="acts"><button class="btn dark" id="all">Baixar todos (.zip)</button><small id="cont"></small><small class="tip" id="tip"></small><button class="lnk" id="zip">ou baixar tudo em .zip</button><button class="btn drv" id="drv" style="display:none">Gerar pasta no Drive</button><small class="drv-tx" id="drvTx" style="display:none">Cria uma pasta no Google Drive com todos os formatos e o PDF, com link para baixar ou enviar no WhatsApp.</small><div class="lst drv-res" id="drvRes"></div></div>
   </section>
   <section class="show card">
     <div class="bar"><div><div class="kick">Prévia ao vivo</div><h3 id="ttl">Seu banner</h3></div><div class="tabs" id="tabs"></div></div>
@@ -650,6 +652,33 @@ footer .oline{width:120px;margin:0 auto 16px}
     b.textContent='✓ Pronto!';setTimeout(()=>{b.textContent=txt;b.disabled=false;},2200);
   };
   $('zip').onclick=()=>{if(nomes)zipar($('zip'));};
+  // Pasta no Google Drive (Apps Script da igreja): uma pasta por nome com todos os formatos + PDF, e o link para compartilhar
+  if(STATE.driveApi){$('drv').style.display='';$('drvTx').style.display='';}
+  const api=async(acao,d)=>{const r=await fetch(STATE.driveApi,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({acao,...d})});
+    const j=await r.json();if(!j.ok)throw new Error(j.erro||'falha');return j;};
+  const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+  $('drv').onclick=async()=>{
+    if(!nomes)return;const b=$('drv'),out=$('drvRes'),txt='Gerar pasta no Drive';b.disabled=true;out.innerHTML='';
+    const com=!!imgs.telao,tot=nomes.length*(fmts.length+(com?1:0));let n=0;const links=[];
+    try{
+      for(const nome of nomes){
+        b.textContent='Criando pasta…';
+        const p=await api('pasta',{portal:STATE.marca||'AD Campinas',pasta:mostra(nome)});
+        const cv=document.createElement('canvas');
+        for(const f of fmts){b.textContent=`Enviando ${++n} de ${tot}…`;drawBanner(cv,imgs[f.id],f,STATE.formats[f.id].cfg,t,nome,LOGO);
+          await api('arquivo',{id:p.id,nome:nomeArquivo(t,nome,f),tipo:'image/png',dados:b64(await canvasBytes(cv))});}
+        if(com){b.textContent=`Enviando ${++n} de ${tot}…`;drawBanner(cv,imgs.telao,IMPRESSAO,STATE.formats.telao.cfg,t,nome,LOGO);
+          const jb=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95));const pdf=makePdf(new Uint8Array(await jb.arrayBuffer()),cv.width,cv.height,IMPRESSAO.ptW,IMPRESSAO.ptH);
+          await api('arquivo',{id:p.id,nome:slug((t.prefixo||'')+' '+(nome||'SEDE'))+'_impressao-50x28cm.pdf',tipo:'application/pdf',dados:b64(new Uint8Array(await pdf.arrayBuffer()))});}
+        links.push({nome,url:p.url});
+      }
+      out.innerHTML=links.map(l=>{const msg=`Banners 2027 – ${mostra(l.nome)}: ${l.url}`;
+        return `<div class="it ok"><span class="ic">✓</span><div class="tx"><span class="nm">${esc(mostra(l.nome))}</span><small>Pasta pronta no Google Drive</small><div class="chips"><a href="${esc(l.url)}" target="_blank" rel="noopener">Abrir pasta</a><button data-c="${esc(l.url)}">Copiar link</button><a href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a></div></div></div>`;}).join('');
+      out.querySelectorAll('[data-c]').forEach(x=>x.onclick=async()=>{try{await navigator.clipboard.writeText(x.dataset.c);x.textContent='✓ Copiado';}catch(e){prompt('Copie o link:',x.dataset.c);}});
+      b.textContent='✓ Pasta pronta';
+    }catch(e){out.innerHTML='<div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">Não foi possível criar a pasta no Drive.</span><small>Confira a internet e tente de novo. Se continuar, use o botão de baixar acima.</small></div></div>';b.textContent=txt;}
+    finally{b.disabled=false;setTimeout(()=>{if(b.textContent.startsWith('✓'))b.textContent=txt;},4000);}
+  };
   render();
 })();
 </script>

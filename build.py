@@ -61,13 +61,17 @@ editor = src.replace('<script id="core">', inject + '<script id="core">', 1)
 
 # 2) Portal único (index.html) com abas: AD Campinas (já carregada) e CONEMAD-GO (baixada ao abrir a aba, conemad.json)
 DRIVE = 'https://drive.google.com/drive/folders/1gxvuN3mobyHK-Ow01GV7lzmCzjIXinJT'
+# Endereço do Apps Script (apps-script/COMO-INSTALAR.md). Vazio = botão "Gerar pasta no Drive" escondido.
+import os
+DRIVE_API = os.environ.get('DRIVE_API', '')
+DEFAULTS['driveApi'] = DRIVE_API
 ABAS = ('<a href="#ad" data-p="ad" class="on">AD Campinas</a><a href="#conemad" data-p="conemad">CONEMAD-GO</a>'
         f'<a class="drive" href="{DRIVE}" target="_blank" rel="noopener">Artes prontas no Drive</a>')
 
 # CONEMAD-GO: mesmas artes oficiais com logo e presidente da CONEMAD-GO (conemad_artes.py); no cabeçalho só o nome da cidade
 CON = WEB / 'conemad'
 POS_C = {**POS, 'perfil': {'x': .5, 'y': .785, 'size': .03, 'maxW': .44, 'align': 'center', 'logo': OFF}}
-CONEMAD = {**DEFAULTS, 'logo': data_url('logo-conemad.png'), 'titulo': '2027 · Ano do Aperfeiçoamento — CONEMAD-GO',
+CONEMAD = {**DEFAULTS, 'driveApi': DRIVE_API, 'logo': data_url('logo-conemad.png'), 'titulo': '2027 · Ano do Aperfeiçoamento — CONEMAD-GO',
     'marca': 'CONEMAD-GO', 'msgFora': 'Não encontramos esta cidade de Goiás. Confira a grafia (use só o nome da cidade).',
     'zipNome': 'Banners-CONEMAD-GO-2027.zip', 'incluirSede': False, 'estrito': True, 'exemplo': 'Sua Cidade',
     'setores': [n.strip() for n in (WEB / 'cidades-go.txt').read_text(encoding='utf-8').splitlines() if n.strip()],
@@ -94,8 +98,9 @@ async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
     marcar(p);atual=p;await iniciar();}
   catch(e){marcar(atual);alert('Não foi possível abrir esta aba. Confira a internet e tente de novo.');}
   finally{ocupado=false;}}
-document.addEventListener('click',e=>{const a=e.target.closest('.abas a[data-p]');if(!a)return;e.preventDefault();history.replaceState(null,'','#'+a.dataset.p);abrir(a.dataset.p);});
-abrir(location.hash==='#conemad'?'conemad':'ad');})();"""
+document.addEventListener('click',e=>{const a=e.target.closest('.abas a[data-p]');if(!a)return;e.preventDefault();abrir(a.dataset.p);});
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+abrir('ad');})(); // sempre abre na aba AD Campinas"""
 
 body = fill(block('portal-body').replace('{{abas}}', ABAS))
 import hashlib
@@ -106,8 +111,8 @@ index = (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta n
          f'<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>var STATE={js(DEFAULTS)};{pjs}\n{TROCA}</script></body></html>')
 (ROOT / 'index.html').write_text(index, encoding='utf-8')
 (ROOT / 'conemad.json').write_text(CJSON, encoding='utf-8')
-# link antigo da página separada leva para a aba CONEMAD do portal
+# link antigo da página separada leva para o portal
 (ROOT / 'conemad.html').write_text('<!doctype html><meta charset="utf-8"><title>CONEMAD-GO</title>'
-    '<meta http-equiv="refresh" content="0;url=index.html#conemad"><script>location.replace("index.html#conemad")</script>', encoding='utf-8')
+    '<meta http-equiv="refresh" content="0;url=index.html"><script>location.replace("index.html")</script>', encoding='utf-8')
 for n in ('gerador.html', 'index.html', 'conemad.json'):
     print(n, round((ROOT / n).stat().st_size / 1e6, 2), 'MB')
