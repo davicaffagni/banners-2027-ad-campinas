@@ -250,7 +250,7 @@ h1 g{{font:800 {round(94 * z)}px/1 G;letter-spacing:-.02em;background:linear-gra
 <div class="txt"><div class="topo"><span class="num">{i + 1:02d}</span><span class="kicker">{sl['kicker']}</span></div>
 <h1>{sl['titulo']}</h1><div class="rule"></div>
 <div class="corpo{' lista' if sl.get('lista') else ''}">{sl['corpo']}</div>{ref}{sl.get('extra', '')}{fim}</div>
-<div class="rod"><span>AD Campinas Goiânia</span><img src="assets/logo-adcampinas.png"><span class="dots">{''.join('<i class="on"></i>' if k == i else '<i></i>' for k in range(N))}</span></div>
+<div class="rod"><span>AD Campinas</span><img src="assets/logo-adcampinas.png"><span class="dots">{''.join('<i class="on"></i>' if k == i else '<i></i>' for k in range(N))}</span></div>
 <script>addEventListener('load',()=>{{const r=document.querySelector('.pic img').getBoundingClientRect(),g=document.querySelector('.glow'),d=Math.max(r.width,r.height)*({2.6 if sl.get('final') else 0.75 if img == 'pedras' else 1.7});
 Object.assign(g.style,{{left:(r.left+r.width/2-d/2)+'px',top:(r.top+r.height/2-d/2)+'px',width:d+'px',height:d+'px'}});}});</script>
 </body></html>"""

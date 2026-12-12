@@ -1,6 +1,6 @@
 """Countdown de 5 min (telão 1920x1080, mudo) para Natal e Ano Novo — projetos HyperFrames.
 Uso (na raiz do repositório):
-  python comemorativas/gerar.py --cab "AD CAMPINAS GOIÂNIA"   # gera o banner final em comemorativas/saida/
+  python comemorativas/gerar.py --cab "AD CAMPINAS"   # gera o banner final em comemorativas/saida/
   python countdown/gen.py                                    # gera countdown/natal e countdown/anonovo
 Linha do tempo: 0–300 s contagem · 300–306 s "Feliz ...!" · 306–330 s banner em tela cheia.
 """
@@ -109,7 +109,7 @@ def contagem(t):
 """
     corpo = f"""    <div id="bgw" class="full"><div id="bg" class="full"></div></div>
     <div id="rays"></div><div id="glow"></div>
-    <div id="cab"><img src="assets/img/logo.png" alt="">AD CAMPINAS GOIÂNIA</div>
+    <div id="cab"><img src="assets/img/logo.png" alt="">AD CAMPINAS</div>
     <div id="embw">{emb}</div>
     <div id="tit">{t['titulo']}</div>
     <div id="timer" class="ouro"><span class="d" id="d0">0</span><span class="d" id="d1">5</span><span class="c">:</span><span class="d" id="d2">0</span><span class="d" id="d3">0</span></div>

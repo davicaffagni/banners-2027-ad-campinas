@@ -30,7 +30,7 @@ Mande essa URL para o Claude. Ele coloca o endereço no portal, e o botão **Ger
 
 ## Como funciona
 
-- No Drive da conta aparece a pasta **Banners 2027 - Portal**, com uma subpasta por aba (AD Campinas, CONEMAD-GO) e, dentro dela, uma pasta por nome gerado, por exemplo "AD CAMPINAS GOIÂNIA - VILA ROSA".
+- No Drive da conta aparece a pasta **Banners 2027 - Portal**, com uma subpasta por aba (AD Campinas, CONEMAD-GO) e, dentro dela, uma pasta por nome gerado, por exemplo "AD CAMPINAS - VILA ROSA".
 - Cada pasta tem os 6 formatos em PNG e o PDF para gráfica, cerca de 19 MB.
 - A pasta fica aberta para **qualquer pessoa com o link**, só para ver e baixar. O portal mostra os botões **Abrir pasta**, **Copiar link** e **WhatsApp**.
 - Gerar de novo o mesmo nome reaproveita a pasta e troca os arquivos, sem duplicar.

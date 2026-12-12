@@ -28,7 +28,7 @@ CAMADAS = [  # (nome da camada, seletor); de baixo para cima
     ('Referencia biblica', '.ref'),
     ('Botao Arraste', '.arraste'),
     ('Lema', '.lema'),
-    ('Rodape - AD Campinas Goiania', '.rod span:first-child'),
+    ('Rodape - AD Campinas', '.rod span:first-child'),
     ('Rodape - logo', '.rod img'),
     ('Rodape - progresso', '.rod .dots'),
 ]

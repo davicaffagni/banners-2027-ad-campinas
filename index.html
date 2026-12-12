@@ -609,7 +609,7 @@ var STATE={"logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAArwAAAJ4CAYAAA
 const marcar=(p,ld)=>document.querySelectorAll('.abas a[data-p]').forEach(a=>{a.classList.toggle('on',a.dataset.p===p);a.classList.toggle('load',!!ld&&a.dataset.p===p);});
 async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
   try{if(p==='sobre'){STATE=cache.ad;raiz.innerHTML=MOLDE;sobre();marcar(p);atual=p;scrollTo(0,0);return;}
-    if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json?v=101bbf3bec').then(r=>{if(!r.ok)throw 0;return r.json();});}
+    if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json?v=9a9d906d44').then(r=>{if(!r.ok)throw 0;return r.json();});}
     STATE=cache[p];raiz.innerHTML=MOLDE;
     for(const[sel,prop,val]of(STATE.ui||[])){const el=raiz.querySelector(sel);if(el)el[prop]=val;}
     if(STATE.extra)raiz.querySelector('.panel').insertAdjacentHTML('beforeend',STATE.extra);

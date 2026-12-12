@@ -20,7 +20,7 @@ ASSETS = {
 ARTS = {'telao': 'telao-1920x1080.jpg', 'feed': 'feed-1080x1440.jpg', 'stories': 'stories-1080x1920.jpg',
         'youtube': 'youtube-2560x1440.jpg', 'facebook': 'facebook-1640x856.jpg', 'perfil': 'perfil-1080x1080.jpg'}
 
-# Padrão dos modelos oficiais (Drive, 10/12): cabeçalho "AD CAMPINAS - SETOR" (aba AD Campinas; Natal e Ano Novo seguem "AD CAMPINAS GOIÂNIA - SETOR") em Poppins acima das pedras,
+# Padrão dos modelos oficiais (Drive, 10/12): cabeçalho "AD CAMPINAS - SETOR" (todas as abas da AD) em Poppins acima das pedras,
 # no lugar exato do "- SEDE" do designer (apagado das artes). A logo da AD Campinas já vem na arte oficial.
 # size = corpo da fonte em fração da altura; y = centro da altura das maiúsculas.
 OFF = {'on': False, 'x': .5, 'y': .9, 'size': .05}
@@ -89,18 +89,16 @@ CONEMAD = {**DEFAULTS, 'driveApi': DRIVE_API, 'logo': data_url('logo-conemad.png
            ['#setor', 'placeholder', 'Caldas Novas\nItaberaí'],
            ['footer', 'innerHTML', '<div class="oline"></div>CONEMAD-GO · 2027 Ano do Aperfeiçoamento · Efésios 4:13']]}
 
-# Natal e Ano Novo (comemorativas/gerar.py, sem cabeçalho): telão, feed e stories, com "AD CAMPINAS GOIÂNIA - SETOR" no topo
+# Natal e Ano Novo (comemorativas/gerar.py, sem cabeçalho): telão, feed e stories, com "AD CAMPINAS - SETOR" no topo
 POS_F = {'telao':   {'x': .5, 'y': .0588, 'size': .028, 'maxW': .62, 'align': 'center', 'logo': OFF},
          'feed':    {'x': .5, 'y': .1253, 'size': .025, 'maxW': .84, 'align': 'center', 'logo': OFF},
          'stories': {'x': .5, 'y': .1617, 'size': .019, 'maxW': .84, 'align': 'center', 'logo': OFF}}
 def festa(tema, nome, rotulo):
     return {**DEFAULTS, 'titulo': f'{nome} · AD Campinas', 'marca': f'AD Campinas - {nome}', 'sufixo': tema,
             'zipNome': f'Banners-{rotulo}-AD-Campinas.zip',
-            'typo': {**DEFAULTS['typo'], 'prefixo': 'AD CAMPINAS GOIÂNIA'},
             'formats': {k: {'img': 'data:image/jpeg;base64,' + base64.b64encode((WEB / tema / ARTS[k]).read_bytes()).decode(),
                             'cfg': {**POS_F[k], 'cov': {'on': False, 'x': .5, 'y': .9, 'w': .09, 'h': .1}}} for k in POS_F},
             'ui': [['.panel .kick', 'textContent', f'Banner de {nome}'],
-                   ['.panel .help', 'innerHTML', 'Escreva um nome por linha. O <b>AD CAMPINAS GOIÂNIA -</b> entra automaticamente, na fonte e na posição oficiais da arte.'],
                    ['footer', 'innerHTML', f'<div class="oline"></div>AD Campinas · {nome} · 2027 Ano do Aperfeiçoamento · Efésios 4:13']]}
 FESTAS = {'natal': festa('natal', 'Natal', 'Natal'), 'anonovo': festa('anonovo', 'Ano Novo', 'Ano-Novo')}
 # Countdown do Culto da Virada: prévia leve no portal (videos/) e o vídeo completo baixado do Drive

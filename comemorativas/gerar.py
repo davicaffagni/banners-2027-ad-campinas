@@ -1,7 +1,7 @@
 """Artes de Natal e Ano Novo (identidade 2027 Ano do Aperfeiçoamento).
 Monta um HTML por tema/formato e fotografa com o Chrome headless.
-Uso: python comemorativas/gerar.py [--cab "AD CAMPINAS GOIÂNIA"]
-  sem --cab: sai sem cabeçalho (o portal escreve "AD CAMPINAS GOIÂNIA - SETOR")  -> drive/web/<tema>/
+Uso: python comemorativas/gerar.py [--cab "AD CAMPINAS"]
+  sem --cab: sai sem cabeçalho (o portal escreve "AD CAMPINAS - SETOR")  -> drive/web/<tema>/
   com --cab: escreve o cabeçalho fixo (usado no fim do countdown)               -> comemorativas/saida/
 """
 import pathlib, subprocess, sys
