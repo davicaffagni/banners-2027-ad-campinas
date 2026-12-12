@@ -67,6 +67,7 @@ DRIVE_API = os.environ.get('DRIVE_API', 'https://script.google.com/macros/s/AKfy
 DEFAULTS['driveApi'] = DRIVE_API
 ABAS = ('<a href="#ad" data-p="ad" class="on">AD Campinas</a><a href="#conemad" data-p="conemad">CONEMAD-GO</a>'
         '<a href="#natal" data-p="natal">Natal</a><a href="#anonovo" data-p="anonovo">Ano Novo</a>'
+        '<a href="#sobre" data-p="sobre">Sobre o portal</a>'
         f'<a class="drive" href="{DRIVE}" target="_blank" rel="noopener">Artes prontas no Drive</a>')
 
 # CONEMAD-GO: mesmas artes oficiais com logo e presidente da CONEMAD-GO (conemad_artes.py); no cabeçalho só o nome da cidade
@@ -130,6 +131,67 @@ DEFAULTS['logoAnim'] = LOGO_ANIM
 for f in FESTAS.values():
     f['logoAnim'] = LOGO_ANIM
 
+# Aba "Sobre o portal": o que o portal faz, como usar e tudo o que tem em cada aba.
+# Miniaturas leves em downloads/sobre/ (fora do index.html, carregadas só ao abrir a aba).
+from PIL import Image
+SB = ROOT / 'downloads' / 'sobre'
+SB.mkdir(parents=True, exist_ok=True)
+FMT_N = {'telao': 'Telão', 'feed': 'Feed', 'stories': 'Stories / Status', 'youtube': 'Capa do YouTube', 'facebook': 'Capa do Facebook', 'perfil': 'Foto de perfil'}
+def mini(pasta, aba, fmts):
+    out = []
+    for k in fmts:
+        dst = SB / f'{aba}-{k}.jpg'
+        im = Image.open(pasta / ARTS[k]).convert('RGB')
+        if aba == 'ad' and k == 'perfil':  # a logo entra pelo portal (POS['perfil']['logo']); na miniatura ela vai colada
+            lg = POS[k]['logo']; L = Image.open(WEB / 'logo-adcampinas.png').convert('RGBA')
+            h = round(im.height * lg['size']); L = L.resize((round(L.width * h / L.height), h), Image.LANCZOS)
+            im.paste(L, (round(im.width * lg['x'] - L.width / 2), round(im.height * lg['y'] - h / 2)), L)
+        im.thumbnail((10000, 300), Image.LANCZOS)
+        im.save(dst, quality=80, optimize=True, progressive=True)
+        out.append(f'<figure><img src="downloads/sobre/{dst.name}" alt="{FMT_N[k]}" loading="lazy"><figcaption>{FMT_N[k]}</figcaption></figure>')
+    return '<div class="sb-g">' + ''.join(out) + '</div>'
+def abre(p, nome):
+    return f'<a class="btn gold sb-ir" href="#{p}" data-p="{p}">Abrir a aba {nome}</a>'
+TODOS = tuple(ARTS)
+SOBRE = ('<main class="sb">'
+  '<section class="card sb-c"><div class="kick">Sobre o portal</div><h2>Os banners oficiais de 2027, prontos com o nome do seu setor</h2>'
+  '<p class="sb-t">Este portal faz, em poucos segundos, as artes oficiais do <b>Ano do Aperfeiçoamento</b> (Efésios 4:13) com o nome do seu setor ou da sua cidade '
+  'escrito na fonte e na posição certas. Tudo acontece no seu celular ou computador: não precisa instalar nada, criar conta ou saber usar programa de design. '
+  'Aqui também ficam o carrossel para as redes sociais e o countdown do Culto da Virada.</p>'
+  '<div class="sb-q"><div class="kick">Por que este portal existe</div>'
+  '<p><b>Facilitar a vida de todos.</b> Cada setor e cada igreja tem a sua arte pronta, sem depender de designer e sem esperar ninguém.</p>'
+  '<p><b>Uma só identidade.</b> Todas as artes seguem o mesmo padrão visual (cores, fontes, logo e posição do nome), para que a AD Campinas fale com uma só voz em todos os lugares.</p>'
+  '<p class="sb-l">Seguindo a orientação do nosso líder, <b>Bispo Oides</b>, juntamente com o Líder de Mídia, <b>Pr. Henrique Cesar</b>.</p></div>'
+  '<div class="sb-n"><div><b>4</b><span>abas de banners</span></div><div><b>6</b><span>formatos por nome</span></div>'
+  '<div><b>8</b><span>slides de carrossel</span></div><div><b>5:30</b><span>de countdown da virada</span></div></div></section>'
+  '<section class="card sb-c"><div class="kick">Como usar</div><h2>Em 3 passos</h2><ol class="sb-p">'
+  '<li><i>1</i><div><b>Digite</b>Escolha a aba e escreva o nome do setor. Para fazer vários de uma vez, coloque um nome por linha. '
+  'Igrejas com o mesmo nome usam I, II, III (ex.: Vila Rosa II).</div></li>'
+  '<li><i>2</i><div><b>Confira</b>Toque em <em>Conferir nomes</em>. O portal acerta a grafia, avisa se algum nome não foi encontrado e mostra a prévia de todos os formatos.</div></li>'
+  '<li><i>3</i><div><b>Baixe</b>Baixe uma arte por vez, todas juntas em .zip ou toque em <em>Gerar pasta no Drive</em> para receber um link e mandar no WhatsApp.</div></li></ol>'
+  '<ul class="sb-d"><li><b>iPhone:</b> as artes abrem a tela de compartilhar. Toque em <em>Salvar imagem</em> para guardar em Fotos.</li>'
+  '<li><b>Android:</b> as imagens vão direto para a Galeria.</li>'
+  '<li><b>Gráfica:</b> o telão também sai em PDF (50,80 × 28,58 cm, 240 dpi).</li>'
+  '<li><b>Nomes aceitos:</b> bairros de Goiânia e Aparecida de Goiânia e as cidades de Goiás. Se o nome não for aceito, confira a grafia.</li></ul></section>'
+  '<section class="card sb-c"><div class="kick">O que tem no portal</div><h2>Todo o conteúdo</h2>'
+  '<div class="sb-a"><h3>AD Campinas</h3><p>A aba principal. Banners com <b>AD CAMPINAS GOIÂNIA - SETOR</b> no topo, em 6 formatos: telão, feed, stories, capas do YouTube e do Facebook e foto de perfil.</p>'
+  + mini(WEB, 'ad', TODOS) +
+  '<h4>Carrossel: o que significa ser aperfeiçoado?</h4><p>8 slides explicando Efésios 4:13, para postar no Instagram e no Facebook. Pacotes para o feed (1080×1350) e para os stories (1080×1920).</p>'
+  '<div class="sb-g sb-cr">' + ''.join(f'<figure><img src="{_C}mini/{i:02d}.jpg" alt="Slide {i}" loading="lazy"></figure>' for i in range(1, 9)) + '</div>'
+  + abre('ad', 'AD Campinas') + '</div>'
+  '<div class="sb-a"><h3>CONEMAD-GO</h3><p>As mesmas artes com a logo e o presidente da CONEMAD-GO. No topo entra só o nome da cidade de Goiás.</p>'
+  + mini(CON, 'conemad', TODOS) + abre('conemad', 'CONEMAD-GO') + '</div>'
+  '<div class="sb-a"><h3>Natal</h3><p>Banner de Natal com o nome do setor, em telão, feed e stories.</p>'
+  + mini(WEB / 'natal', 'natal', tuple(POS_F)) + abre('natal', 'Natal') + '</div>'
+  '<div class="sb-a"><h3>Ano Novo</h3><p>Banner de Ano Novo com o nome do setor, em telão, feed e stories, e o <b>countdown do Culto da Virada</b>: '
+  '5 minutos de contagem até a meia-noite, "Feliz Ano Novo!" e o banner em tela cheia (1920×1080, sem som). Dê play às 23h55.</p>'
+  + mini(WEB / 'anonovo', 'anonovo', tuple(POS_F)) +
+  '<div class="sb-g"><figure class="sb-v"><img src="videos/previa-culto-da-virada.jpg" alt="Countdown do Culto da Virada" loading="lazy"><figcaption>Countdown (prévia na aba)</figcaption></figure></div>'
+  + abre('anonovo', 'Ano Novo') + '</div>'
+  f'<div class="sb-a"><h3>Artes prontas no Drive</h3><p>Pasta do Google Drive com as artes oficiais do designer, para quem precisar dos arquivos originais.</p>'
+  f'<a class="btn dark sb-ir" href="{DRIVE}" target="_blank" rel="noopener">Abrir a pasta no Drive</a></div>'
+  '</section></main>')
+
 # o código do portal vira uma função para poder reiniciar ao trocar de aba
 pjs = block('portal-js').strip()
 assert pjs.startswith('(async()=>{') and pjs.endswith('})();')
@@ -137,14 +199,18 @@ pjs = 'var iniciar=async()=>{' + pjs[len('(async()=>{'):-len('})();')] + '};'
 TROCA = """(()=>{const raiz=document.getElementById('raiz'),MOLDE=raiz.innerHTML,cache={ad:STATE};let atual=null,ocupado=false;
 const marcar=(p,ld)=>document.querySelectorAll('.abas a[data-p]').forEach(a=>{a.classList.toggle('on',a.dataset.p===p);a.classList.toggle('load',!!ld&&a.dataset.p===p);});
 async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
-  try{if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json?v=__VER__').then(r=>{if(!r.ok)throw 0;return r.json();});}
+  try{if(p==='sobre'){STATE=cache.ad;raiz.innerHTML=MOLDE;sobre();marcar(p);atual=p;scrollTo(0,0);return;}
+    if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json?v=__VER__').then(r=>{if(!r.ok)throw 0;return r.json();});}
     STATE=cache[p];raiz.innerHTML=MOLDE;
     for(const[sel,prop,val]of(STATE.ui||[])){const el=raiz.querySelector(sel);if(el)el[prop]=val;}
     if(STATE.extra)raiz.querySelector('.panel').insertAdjacentHTML('beforeend',STATE.extra);
-    marcar(p);atual=p;await iniciar();}
+    marcar(p);const vem=atual==='sobre';atual=p;await iniciar();if(vem)scrollTo(0,0);}
   catch(e){marcar(atual);alert('Não foi possível abrir esta aba. Confira a internet e tente de novo.');}
   finally{ocupado=false;}}
-document.addEventListener('click',e=>{const a=e.target.closest('.abas a[data-p]');if(!a)return;e.preventDefault();abrir(a.dataset.p);});
+function sobre(){document.title='Sobre o portal · 2027 Ano do Aperfeiçoamento — AD Campinas';
+  const st=raiz.querySelector('.steps');if(st)st.remove();raiz.querySelector('main.app').outerHTML=SOBRE;
+  const d=document.createElement('div');d.className='hero-logo lg';logoGlobo(d,STATE.logoAnim.src,STATE.logoAnim.coef);raiz.querySelector('.brand').before(d);}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-p]');if(!a)return;e.preventDefault();abrir(a.dataset.p);});
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 abrir('ad');})(); // sempre abre na aba AD Campinas"""
 
@@ -170,7 +236,7 @@ FJSON = {k: json.dumps(v, ensure_ascii=False) for k, v in FESTAS.items()}
 TROCA = TROCA.replace('__VER__', hashlib.md5((CJSON + ''.join(FJSON.values())).encode()).hexdigest()[:10])  # versão nova sempre fura o cache
 index = (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
          f'<title>{html.escape(DEFAULTS["titulo"])}</title><style>{fill(block("portal-css"))}</style></head><body>\n'
-         f'<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>{LOGO_JS}\nvar STATE={js(DEFAULTS)};{pjs}\n{TROCA}</script><script>{BRILHO}</script></body></html>')
+         f'<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>{LOGO_JS}\nvar STATE={js(DEFAULTS)},SOBRE={js(SOBRE)};{pjs}\n{TROCA}</script><script>{BRILHO}</script></body></html>')
 (ROOT / 'index.html').write_text(index, encoding='utf-8')
 (ROOT / 'conemad.json').write_text(CJSON, encoding='utf-8')
 for k, v in FJSON.items():
