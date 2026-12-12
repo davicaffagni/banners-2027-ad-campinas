@@ -61,6 +61,8 @@ editor = src.replace('<script id="core">', inject + '<script id="core">', 1)
 
 # 2) Portal único (index.html) com abas: AD Campinas (já carregada) e CONEMAD-GO (baixada ao abrir a aba, conemad.json)
 DRIVE = 'https://drive.google.com/drive/folders/1gxvuN3mobyHK-Ow01GV7lzmCzjIXinJT'
+# Link "Artes prontas no Drive" (menu e aba Sobre) escondido até decidirem se vai continuar. True = volta a aparecer.
+MOSTRAR_DRIVE = False
 # Endereço do Apps Script (apps-script/COMO-INSTALAR.md). Vazio = botão "Gerar pasta no Drive" escondido.
 import os
 DRIVE_API = os.environ.get('DRIVE_API', 'https://script.google.com/macros/s/AKfycbxizXoiJifI8ehcjPkaqLFgmW5bIlnXzFW6J17Lpc1hKxTE4p_9mw_jeqxd6NTfOieJ/exec')  # Drive da conta davicaffagnicb
@@ -68,7 +70,7 @@ DEFAULTS['driveApi'] = DRIVE_API
 ABAS = ('<a href="#ad" data-p="ad" class="on">AD Campinas</a><a href="#conemad" data-p="conemad">CONEMAD-GO</a>'
         '<a href="#natal" data-p="natal">Natal</a><a href="#anonovo" data-p="anonovo">Ano Novo</a>'
         '<a href="#sobre" data-p="sobre">Sobre o portal</a>'
-        f'<a class="drive" href="{DRIVE}" target="_blank" rel="noopener">Artes prontas no Drive</a>')
+        + (f'<a class="drive" href="{DRIVE}" target="_blank" rel="noopener">Artes prontas no Drive</a>' if MOSTRAR_DRIVE else ''))
 
 # CONEMAD-GO: mesmas artes oficiais com logo e presidente da CONEMAD-GO (conemad_artes.py); no cabeçalho só o nome da cidade
 CON = WEB / 'conemad'
@@ -188,8 +190,8 @@ SOBRE = ('<main class="sb">'
   + mini(WEB / 'anonovo', 'anonovo', tuple(POS_F)) +
   '<div class="sb-g"><figure class="sb-v"><img src="videos/previa-culto-da-virada.jpg" alt="Countdown do Culto da Virada" loading="lazy"><figcaption>Countdown (prévia na aba)</figcaption></figure></div>'
   + abre('anonovo', 'Ano Novo') + '</div>'
-  f'<div class="sb-a"><h3>Artes prontas no Drive</h3><p>Pasta do Google Drive com as artes oficiais do designer, para quem precisar dos arquivos originais.</p>'
-  f'<a class="btn dark sb-ir" href="{DRIVE}" target="_blank" rel="noopener">Abrir a pasta no Drive</a></div>'
+  + (f'<div class="sb-a"><h3>Artes prontas no Drive</h3><p>Pasta do Google Drive com as artes oficiais do designer, para quem precisar dos arquivos originais.</p>'
+  f'<a class="btn dark sb-ir" href="{DRIVE}" target="_blank" rel="noopener">Abrir a pasta no Drive</a></div>' if MOSTRAR_DRIVE else '') +
   '</section></main>')
 
 # o código do portal vira uma função para poder reiniciar ao trocar de aba
