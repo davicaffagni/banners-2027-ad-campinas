@@ -17,6 +17,7 @@ countdown/*
 !countdown/demo.sh
 carrossel/*
 !carrossel/gerar.py
+!carrossel/psd.py
 previas/
 # vídeo completo fica no Drive (davicaffagnicb); no site só a prévia leve
 videos/Countdown-*.mp4
