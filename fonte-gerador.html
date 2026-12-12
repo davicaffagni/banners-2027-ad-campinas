@@ -593,7 +593,7 @@ footer .oline{width:120px;margin:0 auto 16px}
   <section class="panel card">
     <div class="kick">Banners oficiais 2027</div>
     <h2>Seus setores</h2>
-    <p class="help">Escreva um nome por linha. O <b>AD CAMPINAS GOIÂNIA -</b> entra automaticamente, na fonte e na posição oficiais da arte.</p>
+    <p class="help">Escreva um nome por linha. O <b>AD CAMPINAS -</b> entra automaticamente, na fonte e na posição oficiais da arte.</p>
     <div class="ta"><textarea id="setor" placeholder="Vila Rosa&#10;Jardim Aurélia" spellcheck="false"></textarea></div>
     <label class="sw" id="sedeL"><input type="checkbox" id="sede"><span class="tg"></span>Incluir também a versão da Sede</label>
     <button class="btn gold" id="ok">Conferir nomes</button>
@@ -933,7 +933,7 @@ async function boot(load=true){
   {const d=defaults();FORMATS.forEach(f=>{const x=S.formats[f.id]||(S.formats[f.id]=d.formats[f.id]),dc=d.formats[f.id].cfg;
     x.cfg={...dc,...x.cfg,logo:{...dc.logo,...(x.cfg||{}).logo},cov:{...dc.cov,...(x.cfg||{}).cov}};});}
   logoImg=S.logo?await loadImg(S.logo):null;renderLogo();
-  S.typo.prefixo='AD CAMPINAS GOIÂNIA';S.typo.layout='inline'; // padrão obrigatório (modelo oficial)
+  S.typo.prefixo='AD CAMPINAS';S.typo.layout='inline'; // padrão obrigatório (modelo oficial)
   for(const k in imgs)delete imgs[k];
   for(const f of FORMATS){const s=S.formats[f.id];if(s.img)imgs[f.id]=await loadImg(s.img);}
   if(!imgs[active]){const first=FORMATS.find(f=>imgs[f.id]);if(first)active=first.id;}

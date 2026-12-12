@@ -20,7 +20,7 @@ ASSETS = {
 ARTS = {'telao': 'telao-1920x1080.jpg', 'feed': 'feed-1080x1440.jpg', 'stories': 'stories-1080x1920.jpg',
         'youtube': 'youtube-2560x1440.jpg', 'facebook': 'facebook-1640x856.jpg', 'perfil': 'perfil-1080x1080.jpg'}
 
-# Padrão dos modelos oficiais (Drive, 10/12): cabeçalho "AD CAMPINAS GOIÂNIA - SETOR" em Poppins acima das pedras,
+# Padrão dos modelos oficiais (Drive, 10/12): cabeçalho "AD CAMPINAS - SETOR" (aba AD Campinas; Natal e Ano Novo seguem "AD CAMPINAS GOIÂNIA - SETOR") em Poppins acima das pedras,
 # no lugar exato do "- SEDE" do designer (apagado das artes). A logo da AD Campinas já vem na arte oficial.
 # size = corpo da fonte em fração da altura; y = centro da altura das maiúsculas.
 OFF = {'on': False, 'x': .5, 'y': .9, 'size': .05}
@@ -38,7 +38,7 @@ DEFAULTS = {
     # Base de nomes: bairros de Goiânia (Wikipédia) e Aparecida (OpenStreetMap) + 246 municípios de Goiás (IBGE).
     # Só nomes desta base são aceitos (com numeração I, II, III). Nomes que faltarem: drive/web/setores-extra.txt.
     'setores': sorted({n.strip() for f in ('setores-go.txt', 'setores-extra.txt') for n in (WEB / f).read_text(encoding='utf-8').splitlines() if n.strip() and not n.startswith('#')}),
-    'typo': {'prefixo': 'AD CAMPINAS GOIÂNIA', 'fontSrc': 'upload', 'family': 'Poppins', 'uploadName': 'Poppins', 'fontData': ASSETS['popB'],
+    'typo': {'prefixo': 'AD CAMPINAS', 'fontSrc': 'upload', 'family': 'Poppins', 'uploadName': 'Poppins', 'fontData': ASSETS['popB'],
              'fontData2': ASSETS['popSB'], 'weight': '700', 'weightSetor': '600', 'sep': True, 'vazio': 'SEDE', 'cap': .708,
              'layout': 'inline', 'color': '#703D0F', 'colorSetor': '#924C0C', 'spacing': .04, 'ratio': 1, 'gap': .45,
              'upper': True, 'italic': False, 'shadow': False, 'box': False, 'boxColor': '#000000', 'boxPad': .35},
@@ -96,9 +96,11 @@ POS_F = {'telao':   {'x': .5, 'y': .0588, 'size': .028, 'maxW': .62, 'align': 'c
 def festa(tema, nome, rotulo):
     return {**DEFAULTS, 'titulo': f'{nome} · AD Campinas', 'marca': f'AD Campinas - {nome}', 'sufixo': tema,
             'zipNome': f'Banners-{rotulo}-AD-Campinas.zip',
+            'typo': {**DEFAULTS['typo'], 'prefixo': 'AD CAMPINAS GOIÂNIA'},
             'formats': {k: {'img': 'data:image/jpeg;base64,' + base64.b64encode((WEB / tema / ARTS[k]).read_bytes()).decode(),
                             'cfg': {**POS_F[k], 'cov': {'on': False, 'x': .5, 'y': .9, 'w': .09, 'h': .1}}} for k in POS_F},
             'ui': [['.panel .kick', 'textContent', f'Banner de {nome}'],
+                   ['.panel .help', 'innerHTML', 'Escreva um nome por linha. O <b>AD CAMPINAS GOIÂNIA -</b> entra automaticamente, na fonte e na posição oficiais da arte.'],
                    ['footer', 'innerHTML', f'<div class="oline"></div>AD Campinas · {nome} · 2027 Ano do Aperfeiçoamento · Efésios 4:13']]}
 FESTAS = {'natal': festa('natal', 'Natal', 'Natal'), 'anonovo': festa('anonovo', 'Ano Novo', 'Ano-Novo')}
 # Countdown do Culto da Virada: prévia leve no portal (videos/) e o vídeo completo baixado do Drive
@@ -179,7 +181,7 @@ SOBRE = ('<main class="sb">'
   '<li><b>Gráfica:</b> o telão também sai em PDF (50,80 × 28,58 cm, 300 dpi).</li>'
   '<li><b>Nomes aceitos:</b> bairros de Goiânia e Aparecida de Goiânia e as cidades de Goiás. Se o nome não for aceito, confira a grafia.</li></ul></section>'
   '<section class="card sb-c"><div class="kick">O que tem no portal</div><h2>Todo o conteúdo</h2>'
-  '<div class="sb-a"><h3>AD Campinas</h3><p>A aba principal. Banners com <b>AD CAMPINAS GOIÂNIA - SETOR</b> no topo, em 6 formatos: telão, feed, stories, capas do YouTube e do Facebook e foto de perfil.</p>'
+  '<div class="sb-a"><h3>AD Campinas</h3><p>A aba principal. Banners com <b>AD CAMPINAS - SETOR</b> no topo, em 6 formatos: telão, feed, stories, capas do YouTube e do Facebook e foto de perfil.</p>'
   + mini(WEB, 'ad', TODOS) +
   '<h4>Carrossel: o que significa ser aperfeiçoado?</h4><p>8 slides explicando Efésios 4:13, para postar no Instagram e no Facebook. Pacotes para o feed (1080×1350) e para os stories (1080×1920).</p>'
   '<div class="sb-g sb-cr">' + ''.join(f'<figure><img src="{_C}mini/{i:02d}.jpg" alt="Slide {i}" loading="lazy"></figure>' for i in range(1, 9)) + '</div>'
