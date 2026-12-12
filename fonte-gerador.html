@@ -175,8 +175,8 @@ const FORMATS=[
   {id:'facebook',nome:'Capa do Facebook',desc:'1640×856',w:1640,h:856,grupo:'capas'},
   {id:'perfil',nome:'Foto de perfil',desc:'1:1 · 1080×1080',w:1080,h:1080,grupo:'capas'}
 ];
-// Arquivo de impressão do designer: 50,80 × 28,58 cm (1440 × 810,14 pt). Gerado a partir do telão a 240 dpi.
-const IMPRESSAO={id:'impressao',nome:'Impressão',w:4800,h:2700,ptW:1440,ptH:810.142};
+// Arquivo de impressão do designer: 50,80 × 28,58 cm (1440 × 810,14 pt). Gerado a partir do telão a 300 dpi.
+const IMPRESSAO={id:'impressao',nome:'Impressão',w:6000,h:3375,ptW:1440,ptH:810.142};
 function makePdf(jpg,w,h,ptW,ptH){
   const enc=new TextEncoder(),parts=[],offs=[];let len=0;
   const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;};
@@ -555,6 +555,28 @@ footer .oline{width:120px;margin:0 auto 16px}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (max-width:1000px){.app{grid-template-columns:1fr}.panel{position:static}.steps{margin:22px 14px 0}.steps li span{display:none}}
 @media (max-width:560px){.phone{width:150px}.phone.tall{width:134px}.row-ph{gap:16px}.show{padding:20px 12px}figcaption{flex-direction:column;border-radius:16px;padding:8px;text-align:center}.panel h2{font-size:32px}}
+/* ---------- VIDA NO FUNDO: luz dourada passeando, reflexos de diamante cintilando (só CSS, transform/opacity) ---------- */
+.vida{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+.vida .lz{position:absolute;width:60vmax;height:60vmax;border-radius:50%;opacity:1;will-change:transform;
+  background:radial-gradient(closest-side,rgba(255,196,105,.34),rgba(255,206,130,.16) 50%,rgba(255,214,140,0))}
+.vida .a{left:-20vmax;top:-25vmax;animation:vagar1 34s ease-in-out infinite alternate}
+.vida .b{right:-25vmax;top:10vh;animation:vagar2 42s ease-in-out infinite alternate}
+.vida .c{left:20vw;bottom:-35vmax;opacity:.85;animation:vagar3 38s ease-in-out infinite alternate}
+@keyframes vagar1{to{transform:translate(30vw,22vh) scale(1.2)}}
+@keyframes vagar2{to{transform:translate(-34vw,26vh) scale(.85)}}
+@keyframes vagar3{to{transform:translate(26vw,-20vh) scale(1.15)}}
+.vida .g{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s)/-2);opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle,#fff 0,rgba(255,240,200,.95) 7%,rgba(236,180,80,.35) 18%,rgba(236,180,80,0) 40%);animation:cintila var(--t) ease-in-out var(--d) infinite}
+.vida .g::before,.vida .g::after{content:"";position:absolute;left:0;top:50%;width:100%;height:2px;margin-top:-1px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(226,168,70,0),rgba(236,186,96,.7) 30%,#fffaf0 50%,rgba(236,186,96,.7) 70%,rgba(226,168,70,0))}
+.vida .g::after{transform:rotate(90deg)}
+@keyframes cintila{0%,38%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:.9;transform:scale(1) rotate(25deg)}62%,100%{opacity:0;transform:scale(.2) rotate(45deg)}}
+.vida .rf{position:absolute;width:44vmax;height:44vmax;border-radius:50%;opacity:.5;will-change:transform;filter:blur(40px);
+  background:conic-gradient(from 0deg,rgba(255,236,190,0),rgba(255,214,170,.32),rgba(255,246,225,.4),rgba(244,196,120,.3),rgba(255,226,200,.32),rgba(255,236,190,0))}
+.vida .r1{left:-8vmax;top:30vh;animation:prisma1 60s linear infinite}
+.vida .r2{right:-10vmax;top:-12vmax;animation:prisma2 75s linear infinite}
+@keyframes prisma1{to{transform:rotate(360deg) translateX(6vw)}}
+@keyframes prisma2{to{transform:rotate(-360deg) translateY(8vh)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </script>
 <script type="text/plain" id="portal-body">
@@ -612,7 +634,7 @@ footer .oline{width:120px;margin:0 auto 16px}
   const baixarPNGs=async fs=>{for(const x of fs){baixar(x,x.name);await new Promise(r=>setTimeout(r,700));}};
   const mk=(f,kind)=>{
     const el=document.createElement('figure');el.className=kind+(f.h/f.w>1.6?' tall':'');
-    el.innerHTML=`<div class="dev"><canvas></canvas></div><figcaption><div><b>${f.nome}</b><small>${f.desc}</small></div><div class="bts"><button class="mini" disabled>Baixar</button>${f.id==='telao'?'<button class="mini alt pdf" disabled title="50,80 × 28,58 cm · 240 dpi">PDF gráfica</button>':''}</div></figcaption>`;
+    el.innerHTML=`<div class="dev"><canvas></canvas></div><figcaption><div><b>${f.nome}</b><small>${f.desc}</small></div><div class="bts"><button class="mini" disabled>Baixar</button>${f.id==='telao'?'<button class="mini alt pdf" disabled title="50,80 × 28,58 cm · 300 dpi">PDF gráfica</button>':''}</div></figcaption>`;
     cans[f.id]=el.querySelector('canvas');const b=el.querySelector('button');btns.push(b);
     const pb=el.querySelector('.pdf');if(pb){btns.push(pb);pb.onclick=()=>gerarPdf(pb);}
     b.onclick=async()=>{

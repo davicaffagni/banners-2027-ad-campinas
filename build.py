@@ -173,7 +173,7 @@ SOBRE = ('<main class="sb">'
   '<li><i>3</i><div><b>Baixe</b>Baixe uma arte por vez, todas juntas em .zip ou toque em <em>Gerar pasta no Drive</em> para receber um link e mandar no WhatsApp.</div></li></ol>'
   '<ul class="sb-d"><li><b>iPhone:</b> as artes abrem a tela de compartilhar. Toque em <em>Salvar imagem</em> para guardar em Fotos.</li>'
   '<li><b>Android:</b> as imagens vão direto para a Galeria.</li>'
-  '<li><b>Gráfica:</b> o telão também sai em PDF (50,80 × 28,58 cm, 240 dpi).</li>'
+  '<li><b>Gráfica:</b> o telão também sai em PDF (50,80 × 28,58 cm, 300 dpi).</li>'
   '<li><b>Nomes aceitos:</b> bairros de Goiânia e Aparecida de Goiânia e as cidades de Goiás. Se o nome não for aceito, confira a grafia.</li></ul></section>'
   '<section class="card sb-c"><div class="kick">O que tem no portal</div><h2>Todo o conteúdo</h2>'
   '<div class="sb-a"><h3>AD Campinas</h3><p>A aba principal. Banners com <b>AD CAMPINAS GOIÂNIA - SETOR</b> no topo, em 6 formatos: telão, feed, stories, capas do YouTube e do Facebook e foto de perfil.</p>'
@@ -233,12 +233,19 @@ function faisca(){const a=alvo();if(a){const p=pontos(a[1]);if(p.length){const q
 setTimeout(varrer,r(1500,4000));setTimeout(faisca,r(800,2000));})();"""
 body = fill(block('portal-body').replace('{{abas}}', ABAS))
 import hashlib
+# vida no fundo: luzes douradas que passeiam, 2 reflexos de prisma girando devagar e brilhos de diamante que cintilam e somem
+_r = __import__('random').Random(2027)
+def _pos():  # brilhos mais nas laterais, onde não há conteúdo
+    return (_r.choice([_r.uniform(2, 16), _r.uniform(84, 98), _r.uniform(2, 98)]), _r.uniform(4, 96))
+VIDA = ('<div class="vida" aria-hidden="true"><i class="lz a"></i><i class="lz b"></i><i class="lz c"></i><i class="rf r1"></i><i class="rf r2"></i>'
+        + ''.join(f'<i class="g" style="--x:{x:.1f}%;--y:{y:.1f}%;--s:{_r.choice([14, 18, 22, 26, 34])}px;--t:{_r.uniform(7, 13):.1f}s;--d:-{_r.uniform(0, 13):.1f}s"></i>'
+                  for x, y in (_pos() for _ in range(16))) + '</div>')
 CJSON = json.dumps(CONEMAD, ensure_ascii=False)
 FJSON = {k: json.dumps(v, ensure_ascii=False) for k, v in FESTAS.items()}
 TROCA = TROCA.replace('__VER__', hashlib.md5((CJSON + ''.join(FJSON.values())).encode()).hexdigest()[:10])  # versão nova sempre fura o cache
 index = (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
          f'<title>{html.escape(DEFAULTS["titulo"])}</title><style>{fill(block("portal-css"))}</style></head><body>\n'
-         f'<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>{LOGO_JS}\nvar STATE={js(DEFAULTS)},SOBRE={js(SOBRE)};{pjs}\n{TROCA}</script><script>{BRILHO}</script></body></html>')
+         f'{VIDA}<div id="raiz">{body}</div>\n<script>{block("core")}</script><script>{LOGO_JS}\nvar STATE={js(DEFAULTS)},SOBRE={js(SOBRE)};{pjs}\n{TROCA}</script><script>{BRILHO}</script></body></html>')
 (ROOT / 'index.html').write_text(index, encoding='utf-8')
 (ROOT / 'conemad.json').write_text(CJSON, encoding='utf-8')
 for k, v in FJSON.items():

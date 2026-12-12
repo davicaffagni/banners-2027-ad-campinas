@@ -2,7 +2,7 @@
 
 Portal para os setores baixarem os banners oficiais do tema 2027 com o padrão **AD CAMPINAS - Nome do Setor**.
 
-- **`index.html`**: portal dos setores. O líder digita um ou vários setores, o portal confere os nomes e libera o download: Telão 1920×1080, Feed 1080×1440, Stories 1080×1920, Capa do YouTube 2560×1440, Capa do Facebook 1640×856, Foto de perfil 1080×1080 e o PDF para gráfica (50,80 × 28,58 cm, 240 dpi). No computador sai em .zip; no celular salva direto nas Fotos/Galeria.
+- **`index.html`**: portal dos setores. O líder digita um ou vários setores, o portal confere os nomes e libera o download: Telão 1920×1080, Feed 1080×1440, Stories 1080×1920, Capa do YouTube 2560×1440, Capa do Facebook 1640×856, Foto de perfil 1080×1080 e o PDF para gráfica (50,80 × 28,58 cm, 300 dpi). No computador sai em .zip; no celular salva direto nas Fotos/Galeria.
 - **`gerador.html`**: editor. Ajusta posição, tamanho e cores do texto e da logo, a lista oficial de setores, e gera um novo portal.
 - **`fonte-gerador.html` + `build.py`**: código-fonte. `python build.py` monta as duas páginas a partir de `drive/web/`.
 
