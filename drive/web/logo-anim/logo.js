@@ -8,9 +8,9 @@ function logoGlobo(host,src,coef){
    +'<rect width="700" height="632" fill="#7b3a04" mask="url(#'+uid+')"/></svg>';
   const P=[...host.querySelectorAll('.lg-mer path')];
   const X=y=>coef.reduce((a,k)=>a*y+k,0);
-  const rows=[];for(let y=0;y<=632;y+=6){const x=X(y);if(x<S-1)rows.push([y,x]);}
+  const rows=[];for(let y=0;y<=632;y+=3){const x=X(y);if(x<S-1)rows.push([y,x]);}
   const desenha=deg=>P.forEach((p,k)=>{const t=((deg+k*45)%90+90)%90,s=Math.sin(t*Math.PI/180);
-    p.setAttribute('d','M'+rows.map(([y,x])=>(S-s*(S-x)).toFixed(1)+' '+y).join('L'));p.style.opacity=Math.min(1,t/10,(90-t)/6);});
+    p.setAttribute('d','M'+rows.map(([y,x])=>(S-s*(S-x)).toFixed(1)+' '+y).join('L'));p.style.opacity=Math.min(1,(90-t)/6);});
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){desenha(28);return;}
   const t0=performance.now(),loop=n=>{if(!host.isConnected)return;desenha((n-t0)/1000*12);requestAnimationFrame(loop);};requestAnimationFrame(loop);
 }
