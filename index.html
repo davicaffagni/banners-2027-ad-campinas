@@ -56,6 +56,7 @@ button{font:inherit;cursor:pointer}
 .app{max-width:1260px;margin:34px auto 0;padding:0 22px;display:grid;grid-template-columns:410px 1fr;gap:26px;align-items:start}
 .card{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);border-radius:26px;box-shadow:0 30px 60px rgba(140,54,4,.12),inset 0 1px 0 rgba(255,255,255,.7)}
 .panel{position:sticky;top:18px;padding:28px}
+.app:has(.xtra) .panel{position:static}.show{grid-column:2;grid-row:1/span 2}.xtra{grid-column:1;padding:28px}.xtra>.cd:first-child{margin-top:0;padding-top:0;border-top:0}
 .kick{font-size:11px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--peach)}
 .panel h2,.bar h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:38px;line-height:1;margin:6px 0 0;color:var(--ink)}
 .help{color:var(--mut);font-size:14px;margin:10px 0 18px}.help b{color:var(--brown)}
@@ -177,7 +178,7 @@ footer .oline{width:120px;margin:0 auto 16px}
 .abas a.load{opacity:.6;pointer-events:none}.abas a.load::after{content:" …"}
 @media (max-width:560px){.abas a{font-size:10.5px;padding:9px 13px;letter-spacing:.08em}}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (max-width:1000px){.app{grid-template-columns:1fr}.panel{position:static}.steps{margin:22px 14px 0}.steps li span{display:none}}
+@media (max-width:1000px){.app{grid-template-columns:1fr}.panel{position:static}.show,.xtra{grid-column:auto;grid-row:auto}.steps{margin:22px 14px 0}.steps li span{display:none}}
 @media (max-width:560px){.phone{width:150px}.phone.tall{width:134px}.row-ph{gap:16px}.show{padding:20px 12px}figcaption{flex-direction:column;border-radius:16px;padding:8px;text-align:center}.panel h2{font-size:32px}}
 /* ---------- VIDA NO FUNDO: luz dourada passeando, reflexos de diamante cintilando (só CSS, transform/opacity) ---------- */
 .vida{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
@@ -535,7 +536,7 @@ var STATE={"logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAArwAAAJ4CAYAAA
     nomes=[...(sede?['']:[]),...rs.map(x=>x.r.nome)];sel=0;
     $('cont').textContent=`${nomes.length} versão(ões) × ${fmts.length} formato(s) = ${nomes.length*fmts.length} imagens`;
     render();
-    if(innerWidth<980)stage.scrollIntoView({behavior:'smooth',block:'start'});
+
   };
   $('ok').onclick=validar;
   let tmr;inp.oninput=()=>{if(nomes){nomes=null;res.className='res';}clearTimeout(tmr);tmr=setTimeout(render,180);};
@@ -615,7 +616,7 @@ async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
     if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json?v=96b8e40f6d').then(r=>{if(!r.ok)throw 0;return r.json();});}
     STATE=cache[p];raiz.innerHTML=MOLDE;
     for(const[sel,prop,val]of(STATE.ui||[])){const el=raiz.querySelector(sel);if(el)el[prop]=val;}
-    if(STATE.extra)raiz.querySelector('.panel').insertAdjacentHTML('beforeend',STATE.extra);
+    if(STATE.extra)raiz.querySelector('.show').insertAdjacentHTML('afterend','<section class="card xtra">'+STATE.extra+'</section>');
     marcar(p);const vem=atual==='sobre';atual=p;await iniciar();if(vem)scrollTo(0,0);}
   catch(e){marcar(atual);alert('Não foi possível abrir esta aba. Confira a internet e tente de novo.');}
   finally{ocupado=false;}}

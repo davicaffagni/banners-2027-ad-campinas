@@ -218,7 +218,7 @@ async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
     if(!cache[p]){marcar(p,true);cache[p]=await fetch(p+'.json?v=__VER__').then(r=>{if(!r.ok)throw 0;return r.json();});}
     STATE=cache[p];raiz.innerHTML=MOLDE;
     for(const[sel,prop,val]of(STATE.ui||[])){const el=raiz.querySelector(sel);if(el)el[prop]=val;}
-    if(STATE.extra)raiz.querySelector('.panel').insertAdjacentHTML('beforeend',STATE.extra);
+    if(STATE.extra)raiz.querySelector('.show').insertAdjacentHTML('afterend','<section class="card xtra">'+STATE.extra+'</section>');
     marcar(p);const vem=atual==='sobre';atual=p;await iniciar();if(vem)scrollTo(0,0);}
   catch(e){marcar(atual);alert('Não foi possível abrir esta aba. Confira a internet e tente de novo.');}
   finally{ocupado=false;}}
