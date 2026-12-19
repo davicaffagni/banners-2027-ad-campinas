@@ -119,6 +119,7 @@ a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none
 .avs{display:flex;gap:8px;align-items:flex-start;margin:-6px 0 14px;padding:11px 13px;border-radius:14px;background:#fff1e6;box-shadow:inset 0 0 0 1.5px #e9a37f;color:#7a2e0e;font-size:13.5px;line-height:1.45}.avs>span:first-child{font-size:17px;line-height:1.1}.avs b{color:#a8361a}
 .res.err{background:#fff3ee;box-shadow:0 0 0 2px #e9a37f}.res.pisca{animation:pisca .9s ease 2}@keyframes pisca{50%{box-shadow:0 0 0 5px rgba(214,85,40,.45)}}
 .demo-mid{margin:26px auto 22px}.demo-tag.erro{background:#b0461f;color:#fff}.mini.off{background:#eadccf;color:#a88e7b}
+.res.err .it.no .chips button{font-size:14px;padding:9px 15px;border-width:1.5px;border-color:#d9895f}.res.err .it.no .chips button:not(.rm)::before{content:"✓ ";color:#3d7a3a}
 .res.ok,.res.err{display:block}.res.ok{border-color:#cfe3c9}.res.err{border-color:#f0c9b8}
 .res>b{display:block;margin-bottom:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}.res.ok>b{color:#3d7a3a}.res.err>b{color:#b0461f}
 .lst{display:flex;flex-direction:column;gap:6px}
@@ -222,7 +223,7 @@ footer .oline{width:120px;margin:0 auto 16px}
     <div class="kick">Banners oficiais 2027</div>
     <h2>Seus setores</h2>
     <p class="help">Escreva um nome por linha. O <b>AD CAMPINAS -</b> entra automaticamente, na fonte e na posição oficiais da arte.</p>
-    <p class="avs" id="avs"><span>⚠</span><span>Digite o <b>nome do setor</b> certinho, como ele é chamado oficialmente (ex.: Vila Rosa). <b>Com o nome errado, o download não é liberado.</b></span></p><div class="ta"><textarea id="setor" placeholder="Vila Rosa&#10;Jardim Aurélia" spellcheck="false"></textarea></div>
+    <p class="avs" id="avs"><span>⚠</span><span>Escreva <b>só o nome do setor</b>, por extenso: <b>sem “AD” na frente</b> e <b>sem abreviações</b> (ex.: Jardim Aurora, e não “AD Jd. Aurora”). O “AD CAMPINAS -” entra sozinho no banner. <b>Com o nome errado, o download não é liberado.</b></span></p><div class="ta"><textarea id="setor" placeholder="Vila Rosa&#10;Jardim Aurélia" spellcheck="false"></textarea></div>
     <label class="sw" id="sedeL"><input type="checkbox" id="sede"><span class="tg"></span>Incluir também a versão da Sede</label>
     <button class="btn gold" id="ok">Conferir nomes</button>
     <div class="res" id="res"></div>
@@ -385,11 +386,12 @@ function capitalizarSe(s){return s===s.toLowerCase()||s===s.toUpperCase()?capita
 function validarSetor(raw,lista,estrito){
   let s=(raw||'').replace(/\s+/g,' ').trim();
   // remove o que o padrão já coloca: "AD Campinas -", "Setor", "Congregação"
-  s=s.replace(/^a\.?\s*d\.?\s*campinas(\s*goi[aâ]nia)?\s*[-–—:]?\s*/i,'').replace(/^congrega[cç][aã]o\s*[-–—:]?\s*/i,'').replace(/^setor\s*[-–—:]\s*/i,'').replace(/^[-–—:.\s]+|[-–—:.\s]+$/g,'');
+  s=s.replace(/^(a\.?\s*d\.?|assembl[eé]ia\s+de\s+deus)(\s+|\.\s*|\s*[-–—:]\s*)(campinas(\s*goi[aâ]nia)?\s*[-–—:]?\s*)?/i,'').replace(/^(congrega[cç][aã]o|igreja)\s*[-–—:]?\s*/i,'').replace(/^setor\s*[-–—:]\s*/i,'').replace(/^[-–—:.\s]+|[-–—:.\s]+$/g,'');
   // abreviações comuns: Jd → Jardim, St → Setor, Pq → Parque, Vl → Vila, Res → Residencial, Cj/Conj → Conjunto
   const ABR={jd:'Jardim',jdm:'Jardim',st:'Setor',set:'Setor',pq:'Parque',pqe:'Parque',vl:'Vila',res:'Residencial',resid:'Residencial',cj:'Conjunto',conj:'Conjunto'};
   s=s.replace(/^([A-Za-z]{2,5})\.?\s+/,(m,w)=>ABR[w.toLowerCase()]?ABR[w.toLowerCase()]+' ':m);
   if(!s)return{ok:false,erro:'Digite o nome do seu setor.'};
+  if(/^(a )?(sede|templo sede|templo central|igreja sede|sede central)$/.test(normTxt(s))&&typeof STATE!=='undefined'&&STATE.formats)return{ok:false,erro:STATE.incluirSede?'Para a Sede não precisa digitar nome: apague esta linha e marque “Incluir também a versão da Sede”, logo abaixo da caixa.':'Aqui vai o nome do seu setor (ex.: Vila Rosa), não o nome da Sede ou do templo.'};
   if(/[^\p{L}\p{N}\s.'’()-]/u.test(s))return{ok:false,erro:'Use apenas letras, números e espaços — sem emojis ou símbolos.'};
   if(s.length<3)return{ok:false,erro:'Nome muito curto. Escreva o nome completo do setor.'};
   if(s.length>60)return{ok:false,erro:'Nome muito longo (máximo 60 caracteres).'};
@@ -397,8 +399,10 @@ function validarSetor(raw,lista,estrito){
   if(lista&&lista.length){
     // "Setor Bueno" e "Bueno" contam como o mesmo nome; o prefixo (Setor/Bairro) segue o que o líder escreveu
     const PRE=/^(setor|bairro|st) /i,key=x=>normTxt(x).replace(/^(setor|bairro|st) /,'');
-    const pref=(s.match(/^(setor|bairro) /i)||[''])[0],mostrar=x=>pref?capitalizar(pref.trim())+' '+x.replace(PRE,''):x.replace(PRE,'');
-    const n=key(s),ex=lista.find(x=>key(x)===n);
+    const pref=(s.match(/^(setor|bairro) /i)||[''])[0],PRE2=/^(setor|bairro|st\.?) /i,mostrar=x=>pref?capitalizar(pref.trim())+' '+x.replace(PRE2,''):x.replace(PRE,'');
+    let n=key(s),ex=lista.find(x=>key(x)===n);
+    if(!ex){const s2=s.replace(/(\s*[-–—,/]?\s*(campinas|goi[aâ]nia|goi[aá]s|go))+$/i,'').trim();
+      if(s2&&s2!==s){const e2=lista.find(x=>key(x)===key(s2));if(e2){s=s2;n=key(s2);ex=e2;}}}
     const mS=!ex&&s.match(_SUF);
     if(mS){ // confere só o nome do bairro e devolve com a numeração
       const suf=romano(mS[2]),r=validarSetor(mS[1],lista,estrito),c=x=>x+' '+suf;
@@ -414,9 +418,9 @@ function validarSetor(raw,lista,estrito){
     // nomes da base que contêm o que foi digitado (Monte Sião → Residencial Monte Sião) vêm primeiro
     if(n.length>=5)sug=[...lista.filter(x=>{const nx=key(x);return nx!==n&&nx.length>=6&&(nx.includes(n)||(!sug.length&&n.includes(nx)));}).slice(0,3),...sug];
     sug=[...new Map(sug.map(x=>[key(x),mostrar(x)])).values()];
-    if(estrito)return{ok:false,erro:sug.length?'Nome não encontrado. Você quis dizer:':((typeof STATE!=='undefined'&&STATE.msgFora)||'Este nome não está na base de setores e cidades de Goiás. Confira a grafia ou peça a inclusão à secretaria.'),sugestoes:sug.slice(0,4)};
+    if(estrito)return{ok:false,erro:sug.length?'Não encontramos esse setor. Toque no nome certo:':((typeof STATE!=='undefined'&&STATE.msgFora)||'Este nome não está na base de setores e cidades de Goiás. Confira a grafia ou peça a inclusão à secretaria.'),sugestoes:sug.slice(0,4)};
     // Lista como base (não obrigatória): parecido com um nome conhecido → pergunta; nome próprio da congregação → aceita
-    if(sug.length)return{ok:false,erro:'Confira a grafia. Você quis dizer:',sugestoes:sug.slice(0,3),manter:capitalizarSe(s)};
+    if(sug.length)return{ok:false,erro:'Confira a grafia. Toque no nome certo:',sugestoes:sug.slice(0,3),manter:capitalizarSe(s)};
   }
   let nome=s;
   if(s===s.toLowerCase()||s===s.toUpperCase()){nome=capitalizar(s);if(nome!==s)avisos.push('Ajustamos as maiúsculas e minúsculas.');}
