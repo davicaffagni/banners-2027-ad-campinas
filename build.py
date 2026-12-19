@@ -85,6 +85,7 @@ CONEMAD = {**DEFAULTS, 'driveApi': DRIVE_API, 'logo': data_url('logo-conemad.png
     # textos da página que mudam nesta aba: [seletor, propriedade, valor]
     'ui': [['.brand', 'innerHTML', '<span class="oline"></span>CONEMAD-GO<span class="oline"></span>'],
            ['.panel h2', 'textContent', 'Sua cidade'],
+           ['#avs', 'innerHTML', '<span>⚠</span><span>Digite o <b>nome da cidade</b> certinho (ex.: Anápolis). <b>Com o nome errado, o download não é liberado.</b></span>'],
            ['.panel .help', 'innerHTML', 'Só o nome da cidade de Goiás, na fonte e na posição oficiais da arte. Para várias igrejas na mesma cidade, use I, II, III.'],
            ['#setor', 'placeholder', 'Caldas Novas\nItaberaí'],
            ['footer', 'innerHTML', '<div class="oline"></div>CONEMAD-GO · 2027 Ano do Aperfeiçoamento · Efésios 4:13']]}

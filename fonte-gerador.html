@@ -495,6 +495,9 @@ a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none
 .dark{background:linear-gradient(180deg,#5b2607,var(--ink));color:#F6D27A;box-shadow:0 12px 26px rgba(64,25,2,.3)}
 .dark:hover{filter:brightness(1.12)}.btn:disabled{opacity:.65;cursor:wait}
 .res{display:none;margin-top:16px;border-radius:16px;padding:14px;font-size:14px;animation:in .3s ease;background:rgba(255,255,255,.75);border:1px solid #ecd6c2}
+.avs{display:flex;gap:8px;align-items:flex-start;margin:-6px 0 14px;padding:11px 13px;border-radius:14px;background:#fff1e6;box-shadow:inset 0 0 0 1.5px #e9a37f;color:#7a2e0e;font-size:13.5px;line-height:1.45}.avs>span:first-child{font-size:17px;line-height:1.1}.avs b{color:#a8361a}
+.res.err{background:#fff3ee;box-shadow:0 0 0 2px #e9a37f}.res.pisca{animation:pisca .9s ease 2}@keyframes pisca{50%{box-shadow:0 0 0 5px rgba(214,85,40,.45)}}
+.demo-mid{margin:26px auto 22px}.demo-tag.erro{background:#b0461f;color:#fff}.mini.off{background:#eadccf;color:#a88e7b}
 .res.ok,.res.err{display:block}.res.ok{border-color:#cfe3c9}.res.err{border-color:#f0c9b8}
 .res>b{display:block;margin-bottom:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}.res.ok>b{color:#3d7a3a}.res.err>b{color:#b0461f}
 .lst{display:flex;flex-direction:column;gap:6px}
@@ -598,7 +601,7 @@ footer .oline{width:120px;margin:0 auto 16px}
     <div class="kick">Banners oficiais 2027</div>
     <h2>Seus setores</h2>
     <p class="help">Escreva um nome por linha. O <b>AD CAMPINAS -</b> entra automaticamente, na fonte e na posição oficiais da arte.</p>
-    <div class="ta"><textarea id="setor" placeholder="Vila Rosa&#10;Jardim Aurélia" spellcheck="false"></textarea></div>
+    <p class="avs" id="avs"><span>⚠</span><span>Digite o <b>nome do setor</b> certinho, como ele é chamado oficialmente (ex.: Vila Rosa). <b>Com o nome errado, o download não é liberado.</b></span></p><div class="ta"><textarea id="setor" placeholder="Vila Rosa&#10;Jardim Aurélia" spellcheck="false"></textarea></div>
     <label class="sw" id="sedeL"><input type="checkbox" id="sede"><span class="tg"></span>Incluir também a versão da Sede</label>
     <button class="btn gold" id="ok">Conferir nomes</button>
     <div class="res" id="res"></div>
@@ -638,11 +641,11 @@ footer .oline{width:120px;margin:0 auto 16px}
   const baixarPNGs=async fs=>{for(const x of fs){baixar(x,x.name);await new Promise(r=>setTimeout(r,700));}};
   const mk=(f,kind)=>{
     const el=document.createElement('figure');el.className=kind+(f.h/f.w>1.6?' tall':'');
-    el.innerHTML=`<div class="dev"><canvas></canvas></div><figcaption><div><b>${f.nome}</b><small>${f.desc}</small></div><div class="bts"><button class="mini" disabled>Baixar</button>${f.id==='telao'?'<button class="mini alt pdf" disabled title="50,80 × 28,58 cm · 300 dpi">PDF gráfica</button>':''}</div></figcaption>`;
+    el.innerHTML=`<div class="dev"><canvas></canvas></div><figcaption><div><b>${f.nome}</b><small>${f.desc}</small></div><div class="bts"><button class="mini off">Baixar</button>${f.id==='telao'?'<button class="mini alt pdf off" title="50,80 × 28,58 cm · 300 dpi">PDF gráfica</button>':''}</div></figcaption>`;
     cans[f.id]=el.querySelector('canvas');const b=el.querySelector('button');btns.push(b);
     const pb=el.querySelector('.pdf');if(pb){btns.push(pb);pb.onclick=()=>gerarPdf(pb);}
     b.onclick=async()=>{
-      if(!nomes)return;const name=nomeArquivo(t,nomes[sel],f);
+      if(!nomes)return avisar();const name=nomeArquivo(t,nomes[sel],f);
       if(SHARE){const bl=blobs[f.id]||await toBlob(cans[f.id]);if(await compartilhar([arq(bl,name)]))return;}
       const bl=blobs[f.id]||await toBlob(cans[f.id]);baixar(bl,name);
     };
@@ -650,13 +653,14 @@ footer .oline{width:120px;margin:0 auto 16px}
   };
   const tv=fmts.filter(f=>!f.grupo&&f.w>f.h),ph=fmts.filter(f=>!f.grupo&&f.w<=f.h),cv=fmts.filter(f=>f.grupo==='capas');
   const gerarPdf=async pb=>{
-    if(!nomes)return;const txt=pb.textContent;pb.disabled=true;pb.textContent='Gerando PDF…';
+    if(!nomes)return avisar();const txt=pb.textContent;pb.disabled=true;pb.textContent='Gerando PDF…';
     const c=document.createElement('canvas');drawBanner(c,imgs.telao,IMPRESSAO,STATE.formats.telao.cfg,t,nomes[sel],LOGO);
     const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));const jpg=new Uint8Array(await jb.arrayBuffer());
     baixar(makePdf(jpg,c.width,c.height,IMPRESSAO.ptW,IMPRESSAO.ptH),slug(t.prefixo+' '+(nomes[sel]||'SEDE'))+sufixo()+'_impressao-50x28cm.pdf');
-    pb.textContent='✓ PDF pronto';setTimeout(()=>{pb.textContent=txt;pb.disabled=!nomes;},2200);
+    pb.textContent='✓ PDF pronto';setTimeout(()=>{pb.textContent=txt;pb.disabled=false;},2200);
   };
   if(tv.length){const r=document.createElement('div');r.className='row-tv';tv.forEach(f=>r.appendChild(mk(f,'tv')));stage.appendChild(r);}
+  if(tv.length&&fmts.length>tv.length)stage.insertAdjacentHTML('beforeend','<div class="demo-tag demo-mid"></div>');
   if(ph.length){const r=document.createElement('div');r.className='row-ph';ph.forEach(f=>r.appendChild(mk(f,'phone')));stage.appendChild(r);}
   if(cv.length){stage.insertAdjacentHTML('beforeend','<div class="cv-t"><div class="kick">Para as páginas do setor</div><h4>Capas e foto de perfil</h4></div>');const r=document.createElement('div');r.className='row-cv';cv.forEach(f=>r.appendChild(mk(f,'cv'+(f.w===f.h?' round':''))));stage.appendChild(r);}
   if(!fmts.length)stage.insertAdjacentHTML('beforeend','<div class="empty">Nenhuma arte disponível neste portal.</div>');
@@ -667,13 +671,19 @@ footer .oline{width:120px;margin:0 auto 16px}
     const nome=nomes?nomes[sel]:exemplo();
     for(const f of fmts)drawBanner(cans[f.id],imgs[f.id],f,STATE.formats[f.id].cfg,t,nome,LOGO);
     stage.classList.toggle('demo',!nomes);$('demo').style.display=nomes?'none':'';
-    btns.forEach(b=>b.disabled=!nomes);acts.style.display=nomes?'block':'none';
+    const temErro=res.classList.contains('err');
+    stage.querySelectorAll('.demo-tag').forEach(d=>{d.classList.toggle('erro',temErro);d.style.display=nomes?'none':'';
+      d.textContent=temErro?'⚠ Nome do setor não aceito · corrija acima para liberar o download':'⚠ Exemplo · digite o nome certo do setor acima e toque em Conferir nomes';});
+    btns.forEach(b=>b.classList.toggle('off',!nomes));acts.style.display=nomes?'block':'none';
     $('ttl').textContent=nomes?mostra(nome):'Seu banner';
     tabs.innerHTML='';
     if(nomes&&nomes.length>1)nomes.forEach((n,i)=>{const c=document.createElement('button');c.className='chip'+(i===sel?' on':'');c.textContent=n||'Sede';c.onclick=()=>{sel=i;render();};tabs.appendChild(c);});
     steps(nomes?3:(linhas().length?2:1));
     preparar();pendentes=null;ajustaAll();
   };
+  const avisar=()=>{
+    if(!res.classList.contains('err')){res.className='res err';res.innerHTML='<b>Falta o nome do setor</b><div class="lst"><div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">Digite o nome do setor e toque em “Conferir nomes”.</span><small>O download só é liberado com o nome certo do setor.</small></div></div></div>';render();}
+    res.scrollIntoView({behavior:'smooth',block:'center'});res.classList.remove('pisca');void res.offsetWidth;res.classList.add('pisca');};
   const validar=()=>{
     const ls=linhas(),sede=$('sede').checked;
     if(!ls.length&&!sede){nomes=null;res.className='res err';res.innerHTML='<b>Digite pelo menos um setor (um por linha).</b>';render();inp.focus();return;}
@@ -682,12 +692,12 @@ footer .oline{width:120px;margin:0 auto 16px}
     const erros=rs.filter(x=>!x.r.ok);
     const okIt=(n,extra)=>`<div class="it ok"><span class="ic">✓</span><div class="tx"><span class="nm">${esc(mostra(n))}</span>${extra?`<small>${esc(extra)}</small>`:''}</div></div>`;
     res.className='res '+(erros.length?'err':'ok');
-    res.innerHTML=`<b>${erros.length?`${erros.length} nome(s) precisam de ajuste`:`Tudo certo! ${rs.length+(sede?1:0)} banner(s) por formato`}</b><div class="lst">`+
+    res.innerHTML=`<b>${erros.length?(erros.length>1?`⚠ ${erros.length} nomes de setor errados · corrija para liberar o download`:`⚠ Nome do setor errado · corrija para liberar o download`):`Tudo certo! ${rs.length+(sede?1:0)} banner(s) por formato`}</b><div class="lst">`+
       (sede?okIt('','Versão da Sede'):'')+
       rs.map((x,i)=>x.r.ok?okIt(x.r.nome,x.r.avisos.join(' ')):
         `<div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">“${esc(x.l)}”</span><small>${esc(x.r.erro)}</small>${(x.r.sugestoes&&x.r.sugestoes.length)||x.r.dup?`<div class="chips">${(x.r.sugestoes||[]).map(s=>`<button data-i="${i}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}${x.r.manter?`<button data-i="${i}" data-s="${esc(x.r.manter)}" data-k="1" class="rm">manter “${esc(x.r.manter)}”</button>`:''}<button data-i="${i}" data-s="" class="rm">remover</button></div>`:''}</div></div>`).join('')+'</div>';
     res.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(b.dataset.k)_aceitos.add(chaveAceita(b.dataset.s));const L=linhas();if(b.dataset.s)L[+b.dataset.i]=b.dataset.s;else L.splice(+b.dataset.i,1);inp.value=L.join('\n');validar();});
-    if(erros.length){nomes=null;render();return;}
+    if(erros.length){nomes=null;render();res.scrollIntoView({behavior:'smooth',block:'center'});return;}
     inp.value=rs.map(x=>x.r.nome).join('\n');
     nomes=[...(sede?['']:[]),...rs.map(x=>x.r.nome)];sel=0;
     $('cont').textContent=`${nomes.length} versão(ões) × ${fmts.length} formato(s) = ${nomes.length*fmts.length} imagens`;
