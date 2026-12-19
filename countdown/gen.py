@@ -8,7 +8,10 @@ import json, pathlib, shutil
 
 AQUI = pathlib.Path(__file__).parent.resolve()
 RAIZ = AQUI.parent
-CONT = 300          # segundos de contagem
+import sys
+# --min N  : contagem de N minutos (padrão 5); --tema X : gera só esse tema. Com N != 5 a pasta vira <tema>-<N>min.
+_a = sys.argv[1:]; MIN = int(_a[_a.index('--min') + 1]) if '--min' in _a else 5; SO = _a[_a.index('--tema') + 1] if '--tema' in _a else None
+CONT = MIN * 60     # segundos de contagem
 FIM = 6             # cena "Feliz ...!"
 BANNER = 24         # banner em tela cheia
 TOTAL = CONT + FIM + BANNER
@@ -226,7 +229,8 @@ def index(t, tema):
 def main():
     ca = RAIZ / 'comemorativas' / 'assets'
     for tema, t in TEMAS.items():
-        d = AQUI / tema
+        if SO and tema != SO: continue
+        d = AQUI / (tema if MIN == 5 else f'{tema}-{MIN}min')
         for sub in ['compositions', 'assets/img', 'assets/fonts']: (d / sub).mkdir(parents=True, exist_ok=True)
         for f in ['Gilroy-ExtraBold.otf', 'Gilroy-Light.otf', 'Poppins-Bold.ttf', 'AppleGaramond-Italic.ttf']:
             shutil.copy(ca / f, d / 'assets/fonts' / f)

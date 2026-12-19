@@ -103,26 +103,34 @@ def festa(tema, nome, rotulo):
 FESTAS = {'natal': festa('natal', 'Natal', 'Natal'), 'anonovo': festa('anonovo', 'Ano Novo', 'Ano-Novo')}
 # Countdown do Culto da Virada: prévia leve no portal (videos/) e o vídeo completo baixado do Drive
 VIDEO_DRIVE = os.environ.get('VIDEO_DRIVE', 'https://drive.google.com/file/d/17kvM6b21fifScfwihpuSMb46a7YPC3fW/view')  # pasta "Countdown Virada 2027 - AD Campinas" no Drive da davicaffagnicb
+VIDEO_DRIVE_10 = os.environ.get('VIDEO_DRIVE_10', '')  # versão de 10 min (10min30s), também no Drive; o botão só aparece com o link
 FESTAS['anonovo']['extra'] = ('<div class="cd"><div class="kick">Para o telão do culto</div><h2>Countdown do Culto da Virada</h2>'
-    '<p class="help">5 minutos de contagem, "Feliz Ano Novo!" e o banner em tela cheia (5min30s, 1920×1080, sem som). Dê play às 23h55 para virar o ano junto com a contagem.</p>'
+    '<p class="help">5 minutos de contagem, "Feliz Ano Novo!" e o banner em tela cheia (5min30s, 1920×1080, sem som). Dê play às 23h55 para virar o ano junto com a contagem. '
+    + ('Também há a versão de 10 minutos (10min30s): dê play às 23h50.' if VIDEO_DRIVE_10 else '') + '</p>'
     '<video src="videos/previa-culto-da-virada.mp4" poster="videos/previa-culto-da-virada.jpg" controls muted playsinline preload="none"></video>'
     '<ol class="cd-l"><li><b>0:00 – 5:00</b>Contagem com relógio dourado e frases para a virada (Efésios 4:13)</li>'
     '<li><b>4:50</b>Números gigantes nos últimos 10 segundos</li>'
     '<li><b>5:00</b>Clarão dourado e "Feliz Ano Novo!" (meia-noite)</li>'
     '<li><b>5:06 – 5:30</b>Banner do Ano do Aperfeiçoamento em tela cheia</li></ol>'
-    f'<a class="btn gold" href="{VIDEO_DRIVE}" target="_blank" rel="noopener">Baixar countdown completo</a>'
-    '<small>Prévia de demonstração (o começo e todo o final). O vídeo completo, em alta qualidade, abre no Google Drive para baixar.</small></div>')
+    f'<a class="btn gold" href="{VIDEO_DRIVE}" target="_blank" rel="noopener">Baixar countdown de 5 min</a>'
+    + (f'<a class="btn dark cr-b" href="{VIDEO_DRIVE_10}" target="_blank" rel="noopener">Baixar countdown de 10 min</a>' if VIDEO_DRIVE_10 else '')
+    + '<small>Prévia de demonstração (o começo e todo o final). O vídeo completo, em alta qualidade, abre no Google Drive para baixar.</small></div>')
 
 # Carrossel "O que significa ser aperfeiçoado?" (carrossel/gerar.py): só na aba AD Campinas, para os irmãos postarem
 # (definido depois de CONEMAD e FESTAS para não ser herdado pelas outras abas)
-_C = 'downloads/carrossel/'
+_C = 'downloads/carrossel/'; _C2 = 'downloads/carrossel2/'
+def _modelo(n, pasta, zf, zs):
+    """bloco de um modelo de carrossel: miniaturas (abrem o slide em tamanho real) e os dois pacotes"""
+    return (f'<div class="cr-m"><span class="cr-t">Modelo {n}</span><div class="cr-g">'
+        + ''.join(f'<a href="{pasta}feed/{i:02d}.jpg" target="_blank" rel="noopener"><img src="{pasta}mini/{i:02d}.jpg" alt="Modelo {n}, slide {i} de 8" loading="lazy"></a>' for i in range(1, 9))
+        + f'</div><a class="btn gold" href="{pasta}{zf}" download>Baixar modelo {n} para o feed (.zip)</a>'
+        f'<a class="btn dark cr-b" href="{pasta}{zs}" download>Baixar modelo {n} para os stories (.zip)</a></div>')
 DEFAULTS['extra'] = ('<div class="cd"><div class="kick">Para as redes sociais</div><h2>Carrossel: o que significa ser aperfeiçoado?</h2>'
-    '<p class="help">8 slides que explicam Efésios 4:13 e a importância do aperfeiçoamento em 2027. Toque num slide para ver em tamanho real; '
-    'para postar, baixe o pacote do feed (1080×1350) ou dos stories (1080×1920).</p><div class="cr-g">'
-    + ''.join(f'<a href="{_C}feed/{i:02d}.jpg" target="_blank" rel="noopener"><img src="{_C}mini/{i:02d}.jpg" alt="Slide {i} de 8" loading="lazy"></a>' for i in range(1, 9))
-    + f'</div><a class="btn gold" href="{_C}Carrossel-Aperfeicoamento-Feed.zip" download>Baixar carrossel do feed (.zip)</a>'
-    f'<a class="btn dark cr-b" href="{_C}Carrossel-Aperfeicoamento-Stories.zip" download>Baixar versão stories (.zip)</a>'
-    '<small>Poste os slides na ordem, de 1 a 8, como carrossel no Instagram ou Facebook.</small></div>')
+    '<p class="help">8 slides que explicam Efésios 4:13 e a importância do aperfeiçoamento em 2027, em 2 modelos. Escolha um modelo e use só ele no post. '
+    'Toque num slide para ver em tamanho real; para postar, baixe o pacote do feed (1080×1350) ou dos stories (1080×1920).</p>'
+    + _modelo(1, _C, 'Carrossel-Aperfeicoamento-Feed.zip', 'Carrossel-Aperfeicoamento-Stories.zip')
+    + _modelo(2, _C2, 'Carrossel-Modelo2-Feed.zip', 'Carrossel-Modelo2-Stories.zip')
+    + '<small>Poste os slides na ordem, de 1 a 8, como carrossel no Instagram ou Facebook.</small></div>')
 
 # Logo AD Campinas animada no topo (camadas em drive/web/logo-anim, feitas a partir de logo-adcampinas.png).
 # Só nas abas da AD (AD Campinas, Natal, Ano Novo); a CONEMAD-GO continua com a logo dela, parada.
@@ -183,7 +191,7 @@ SOBRE = ('<main class="sb">'
   '<section class="card sb-c"><div class="kick">O que tem no portal</div><h2>Todo o conteúdo</h2>'
   '<div class="sb-a"><h3>AD Campinas</h3><p>A aba principal. Banners com <b>AD CAMPINAS - SETOR</b> no topo, em 6 formatos: telão, feed, stories, capas do YouTube e do Facebook e foto de perfil.</p>'
   + mini(WEB, 'ad', TODOS) +
-  '<h4>Carrossel: o que significa ser aperfeiçoado?</h4><p>8 slides explicando Efésios 4:13, para postar no Instagram e no Facebook. Pacotes para o feed (1080×1350) e para os stories (1080×1920).</p>'
+  '<h4>Carrossel: o que significa ser aperfeiçoado?</h4><p>8 slides explicando Efésios 4:13, em 2 modelos, para postar no Instagram e no Facebook. Pacotes para o feed (1080×1350) e para os stories (1080×1920).</p>'
   '<div class="sb-g sb-cr">' + ''.join(f'<figure><img src="{_C}mini/{i:02d}.jpg" alt="Slide {i}" loading="lazy"></figure>' for i in range(1, 9)) + '</div>'
   + abre('ad', 'AD Campinas') + '</div>'
   '<div class="sb-a"><h3>CONEMAD-GO</h3><p>As mesmas artes com a logo e o presidente da CONEMAD-GO. No topo entra só o nome da cidade de Goiás.</p>'
