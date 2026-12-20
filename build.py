@@ -169,6 +169,17 @@ def mini(pasta, aba, fmts):
 def abre(p, nome):
     return f'<a class="btn gold sb-ir" href="#{p}" data-p="{p}">Abrir a aba {nome}</a>'
 TODOS = tuple(ARTS)
+# Sugestões e ideias: o texto vai para a planilha "Sugestões do Portal AD Campinas" (apps-script/Code.gs, acao 'sugestao')
+SUGESTOES = ('<section class="card sb-sug" id="sugestoes"><style>'
+  '.sb-sug{padding:24px 22px}.sb-sug form{display:grid;gap:10px;margin-top:12px}.sb-sug textarea,.sb-sug input{width:100%;box-sizing:border-box;border:1px solid #efcdb9;'
+  'border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;background:#fffaf5;color:#5a2a06}.sb-sug textarea{min-height:110px;resize:vertical}'
+  '.sb-sug .dup{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sb-sug .ok{color:#3d7a3a;font-weight:700}.sb-sug .er{color:#a8431c;font-weight:700}'
+  '@media(max-width:520px){.sb-sug .dup{grid-template-columns:1fr}}</style>'
+  '<div class="kick">Fale com a gente</div><h2>Sugestões e ideias</h2>'
+  '<p>Tem uma ideia para o portal, uma arte que faz falta ou algo que podemos melhorar? Escreva aqui. Toda mensagem é lida pela equipe.</p>'
+  '<form id="sugForm"><textarea id="sugMsg" maxlength="1000" placeholder="Escreva sua sugestão, ideia ou pedido" required></textarea>'
+  '<div class="dup"><input id="sugNome" maxlength="80" placeholder="Seu nome (opcional)"><input id="sugLocal" maxlength="80" placeholder="Sua localidade (opcional)"></div>'
+  '<button class="btn gold" type="submit" id="sugBtn">Enviar sugestão</button><div id="sugRes" aria-live="polite"></div></form></section>')
 SOBRE = ('<main class="sb">'
   '<section class="card sb-c"><div class="kick">Sobre o portal</div><h2>Os banners oficiais de 2027, prontos com o nome da sua localidade</h2>'
   '<p class="sb-t">Este portal foi desenvolvido para disponibilizar os materiais oficiais da identidade visual de <b>2027 — O Ano do Aperfeiçoamento</b> (Efésios 4:13), '
@@ -211,7 +222,7 @@ SOBRE = ('<main class="sb">'
   + abre('anonovo', 'Ano Novo') + '</div>'
   + (f'<div class="sb-a"><h3>Artes prontas no Drive</h3><p>Pasta do Google Drive com as artes oficiais do designer, para quem precisar dos arquivos originais.</p>'
   f'<a class="btn dark sb-ir" href="{DRIVE}" target="_blank" rel="noopener">Abrir a pasta no Drive</a></div>' if MOSTRAR_DRIVE else '') +
-  '</section></main>')
+  '</section>' + SUGESTOES + '</main>')
 
 # o código do portal vira uma função para poder reiniciar ao trocar de aba
 pjs = block('portal-js').strip()
@@ -231,6 +242,16 @@ async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
 function sobre(){document.title='Sobre o portal · 2027 Ano do Aperfeiçoamento — AD Campinas';
   const st=raiz.querySelector('.steps');if(st)st.remove();raiz.querySelector('main.app').outerHTML=SOBRE;
   const d=document.createElement('div');d.className='hero-logo lg';logoGlobo(d,STATE.logoAnim.src,STATE.logoAnim.coef);raiz.querySelector('.brand').before(d);}
+document.addEventListener('submit',async e=>{if(e.target.id!=='sugForm')return;e.preventDefault();
+  const $=id=>document.getElementById(id),b=$('sugBtn'),r=$('sugRes'),msg=$('sugMsg').value.trim();
+  if(msg.length<5){r.className='er';r.textContent='Escreva a sua sugestão.';return;}
+  b.disabled=true;b.textContent='Enviando…';r.textContent='';
+  try{const j=await fetch(cache.ad.driveApi,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({acao:'sugestao',mensagem:msg,nome:$('sugNome').value,localidade:$('sugLocal').value,aba:'portal'})}).then(x=>x.json());
+    if(!j.ok)throw new Error(j.erro||'falha');
+    e.target.reset();r.className='ok';r.textContent='Obrigado! Sua sugestão foi recebida.';}
+  catch(err){r.className='er';r.textContent='Não foi possível enviar agora. Confira a internet e tente de novo.';}
+  finally{b.disabled=false;b.textContent='Enviar sugestão';}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-p]');if(!a)return;e.preventDefault();abrir(a.dataset.p);});
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 abrir('ad');})(); // sempre abre na aba AD Campinas"""
