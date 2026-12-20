@@ -1,0 +1,396 @@
+# Bairros da Região Metropolitana de Goiânia (OpenStreetMap, dez/2026) e nomes avisados pelos pastores. Linhas com # são ignoradas.
+Aldeia do Parque
+Balneário Villa Verde Condomínio
+Brisas do Parque
+Chácara 29 A
+Cidade Empresarial
+Clave de Sol
+Condominio Mata Verde
+Condominio Residencial Alto da boa Vista
+Condominio Residencial Dom Felipe
+Condominio Terra Mundi Santos Dumont
+Condominio Vida Bela
+Condomínio Alta Vista I
+Condomínio Bosque dos Buritis
+Condomínio Eldorado Buritis
+Condomínio Gran Paris
+Condomínio Gran Viena
+Condomínio Greenport
+Condomínio Mirante do Sol
+Condomínio Morada Nova
+Condomínio Morada dos Sonhos II
+Condomínio Orient
+Condomínio Parque dos Cisnes
+Condomínio Portal D'Oeste
+Condomínio Residencial Araguaia
+Condomínio Residencial Atibaia
+Condomínio Residencial Ecoville Caldas Novas
+Condomínio Residencial Estrela D'Alva
+Condomínio Residencial Malibu
+Condomínio Residencial Morada do Ipê
+Condomínio Residencial Park Estrela
+Condomínio Residencial Parque Jaó
+Condomínio Residencial Recanto Praças 1
+Condomínio Residencial Recanto Praças 2
+Condomínio Residencial Ville Caldas Novas
+Condomínio Sonho Dourado 1
+Condomínio Sonho Dourado 2
+Condomínio Topázio 2
+Condomínio Tropicale
+Condomínio Vile Araguaia
+Condomínio Villa Real
+Condomínio tocantins
+Condomínio Águas Claras
+Conj Residencial Santa Fé
+Conjunto Habitacional Geraldo Ferreira Maia
+Conjunto Vera Cruz 1
+Conjunto Águas Claras
+Distrito Goiás Norte
+Ecovillaggio Castelo Branco
+Edificio Bartolomeu Bueno
+Edifício Bariloche
+Edifício Residencial Vila Rica
+Estação das Fontes I
+Estação das Fontes II
+Expansão Residencial CRISTAL
+Gramado Residence
+Irajá
+Jadins do Cerrado I
+Jardins do Cerrado II
+Jardins do Cerrado III
+Jardins do Cerrado IV
+Loteamento Aruanã Park
+Loteamento Nelson Barnabé
+Loteamento Nova Goianira
+Loteamento Tropical Verde
+Novo Atlântico Ilha Bela
+Ocupação Beira da Mata
+Pallace Park
+Parque Gran America
+Parque Gran Royalle
+Polo Empresarial Goiás - Etapa I
+Polo Empresarial Goiás - Etapa II
+Polo Empresarial Goiás - Etapa III
+Polo Empresarial Goiás - Etapa IV
+Polo Empresarial Goiás - Etapa IX
+Polo Empresarial Goiás - Etapa V
+Polo Empresarial Goiás - Etapa VI
+Polo Empresarial Goiás - Etapa VII
+Polo Empresarial Goiás - Etapa VIII
+Polo Empresarial Goiás - Etapa X
+Polo Empresarial Goiás - Etapa XI
+Polo Empresarial Goiás - Etapa XII
+Polo Empresarial Monte Horebe
+Polo Empresarial Nova Canaã
+Q 227
+Qd 01
+Qd 01A
+Qd 02
+Qd 02A
+Qd 02B
+Qd 03
+Qd 03A
+Qd 03B
+Qd 04
+Qd 05
+Qd 05A
+Qd 05B
+Qd 06
+Qd 06A
+Qd 06B
+Qd 07
+Qd 08
+Qd 08A
+Qd 08B
+Qd 09
+Qd 09A
+Qd 09B
+Qd 10
+Qd 100
+Qd 101
+Qd 102
+Qd 103
+Qd 104
+Qd 105
+Qd 106
+Qd 107
+Qd 108
+Qd 109
+Qd 10A
+Qd 11
+Qd 110
+Qd 111
+Qd 112
+Qd 113
+Qd 114
+Qd 115
+Qd 116
+Qd 117
+Qd 118
+Qd 119
+Qd 11A
+Qd 11B
+Qd 12
+Qd 120
+Qd 121
+Qd 122
+Qd 123
+Qd 123B
+Qd 124
+Qd 125
+Qd 126
+Qd 127
+Qd 128
+Qd 129
+Qd 129A
+Qd 12A
+Qd 12B
+Qd 13
+Qd 130
+Qd 130A
+Qd 131
+Qd 131A
+Qd 132
+Qd 132A
+Qd 133
+Qd 133A
+Qd 134
+Qd 135
+Qd 136
+Qd 137
+Qd 138
+Qd 139
+Qd 14
+Qd 140
+Qd 141
+Qd 142A
+Qd 143
+Qd 144
+Qd 145
+Qd 146
+Qd 15
+Qd 150
+Qd 151
+Qd 152
+Qd 153
+Qd 154
+Qd 155
+Qd 156
+Qd 157
+Qd 158
+Qd 159
+Qd 15A
+Qd 15B3
+Qd 16
+Qd 160
+Qd 161/110
+Qd 162
+Qd 163
+Qd 164
+Qd 165
+Qd 166
+Qd 167
+Qd 168
+Qd 169
+Qd 16A
+Qd 16B
+Qd 17
+Qd 170
+Qd 170A
+Qd 171
+Qd 172
+Qd 173
+Qd 174
+Qd 175
+Qd 176
+Qd 176A
+Qd 177
+Qd 178
+Qd 179
+Qd 18
+Qd 180
+Qd 181
+Qd 182
+Qd 183
+Qd 183A
+Qd 184
+Qd 184A
+Qd 185A
+Qd 185B
+Qd 19
+Qd 20
+Qd 21
+Qd 22
+Qd 23
+Qd 24
+Qd 25
+Qd 26
+Qd 27
+Qd 28
+Qd 29
+Qd 30
+Qd 31
+Qd 35
+Qd 37
+Qd 39
+Qd 40
+Qd 41
+Qd 42
+Qd 43
+Qd 44
+Qd 45
+Qd 46
+Qd 47
+Qd 48
+Qd 49
+Qd 50
+Qd 51
+Qd 52
+Qd 53
+Qd 54
+Qd 55
+Qd 56
+Qd 57
+Qd 58
+Qd 59
+Qd 60
+Qd 61
+Qd 62
+Qd 63
+Qd 64
+Qd 65
+Qd 66
+Qd 66A
+Qd 66B
+Qd 66C
+Qd 67
+Qd 67A
+Qd 68
+Qd 68B
+Qd 69
+Qd 69A
+Qd 70
+Qd 71
+Qd 72
+Qd 73
+Qd 74
+Qd 75
+Qd 76
+Qd 77
+Qd 78
+Qd 79
+Qd 80
+Qd 81
+Qd 82
+Qd 83
+Qd 84
+Qd 85
+Qd 86
+Qd 87
+Qd 89
+Qd 90
+Qd 91
+Qd 92
+Qd 93
+Qd 94
+Qd 95
+Qd 96
+Qd 97
+Qd 98
+Qd 99
+Qd. 02 - Panorama
+Qd. 06 - Vila n. sra Aparecida
+Qd34
+Qd36
+Quadra 01
+Quadra 02
+Quadra 03
+Quadra 03 - Panorama Parque
+Quadra 04
+Quadra 05
+Quadra 07
+Quadra 08
+Quadra 09
+Quadra 10
+Quadra 11
+Quadra 12
+Quadra 13
+Quadra 14
+Quadra 15
+Quadra 16
+Quadra 17
+Quadra 25
+Quadra 30
+Quadra 31A
+Quadra 34
+Quadra 561
+Quadra 562
+Quadra 64
+Quadra 65
+Quadra 66
+Quadra 67
+Quadra 68
+Quadra 69
+Quadra 70
+Quadra 71
+Quadra 72
+Quadra 73
+Quadra 74
+Quadra 75
+Quadra 76
+Quadra 77
+Residencial Artville
+Residencial Campos Dourados
+Residencial Capri
+Residencial Carmel
+Residencial Catavento I
+Residencial Catavento II
+Residencial Creta
+Residencial Fecilitá
+Residencial Flora Park
+Residencial Flora Park Aroeira
+Residencial Flores de Goiás
+Residencial Francisca Maia da Silveira
+Residencial Jardim Felicittá
+Residencial Lagoinha
+Residencial Livre Ipiranga
+Residencial Los Angeles
+Residencial Luziania
+Residencial Luís Fortini
+Residencial Monte Rey
+Residencial Nelson Mandela Fase I & III
+Residencial Nelson Mandela fase II
+Residencial Palmas 1
+Residencial Parque Morumbi
+Residencial Portal Inhumas
+Residencial Portal dos Parques
+Residencial Porto Dourado 1
+Residencial Porto Dourado 2
+Residencial Porto Dourado 3
+Residencial Porto do Sol
+Residencial Reserva Ouro I
+Residencial Reserva Ouro II
+Residencial Reserva Ouro III
+Residencial Rossi Ideal Perimental
+Residencial São Bernardo
+Residencial Triunfo I
+Residential Club Cheverny
+Residêncial Serra Dourada
+Rosas Dos Ventos
+Setor Central - Perímetro Urbano
+Setor Maysa
+Setor dos Bandeirantes
+Solar Cardoso
+Sítios Boa Sorte
+Sítios Vale das Brisas
+Sítios de Recreio Paraiso Tropical
+Terras Alpha 1 Residencial
+Terras Alpha 2 Residencial
+The One Exclusive Life
+Vila Jardim Botânico
+Vila Jardim Guanabara
+Vila Nossa Senhora do Socorro
+Vila Rocinha
+Abadia
+Aparecida
+Canedo

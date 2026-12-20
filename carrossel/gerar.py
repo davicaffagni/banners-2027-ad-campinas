@@ -198,15 +198,26 @@ h1{color:#fff1d8}.corpo{color:#f3e0c4}.corpo b{color:#ffd27a}
 .arraste{background:linear-gradient(180deg,#e2b453,#a8701e);color:#2a1204}"""
 
 
+# Quanto mais lapidada, menor a pedra (observação dos pastores): o corpo visível de cada pedra diminui um pouco
+# a cada etapa, do carvão (100%) ao diamante (~83%), a mesma proporção da fileira do portal (drive/web/pedras.webp).
+ENCOLHE = {'carvao': 1.0, 's0': .97, 's1': .94, 's2': .91, 's3': .88, 's4': .855, 'diamante': .83}
+
+
+def altura(img, pedra):
+    """altura do PNG para que o corpo visível (alfa > 40) meça pedra*0.9*ENCOLHE[img]"""
+    import numpy as np
+    im = Image.open(AQUI / 'assets' / f'{img}.png').convert('RGBA'); a = np.array(im)[:, :, 3]
+    ys = np.where((a > 40).any(1))[0]
+    return round(pedra * .9 * ENCOLHE[img] * im.height / (ys.max() - ys.min()))
+
+
 def html(i, sl, fmt):
     w, h = FMT[fmt]; g = GEO[fmt]; z = g['z']
     img = sl['img']
     if img == 'pedras':
         src, tam = 'assets/pedras.webp', f'width:{round(880 * z)}px'
-    elif img == 'diamante':
-        src, tam = 'assets/diamante.png', f'height:{round(g["pedra"] * 1.15)}px'
     else:
-        src, tam = f'assets/{img}.png', f'height:{g["pedra"]}px'
+        src, tam = f'assets/{img}.png', f'height:{altura(img, g["pedra"])}px'
     base = centro(fmt, i * w + w / 2)
     ref = f'<div class="ref">{sl["ref"]}</div>' if sl.get('ref') else ''
     fim = '<div class="lema">Lapidados por Deus,<br>para refletir a Sua glória!</div>' if sl.get('final') else ''
@@ -261,6 +272,7 @@ def main():
     a.mkdir(exist_ok=True)
     for f in (RAIZ / 'comemorativas' / 'assets').iterdir(): shutil.copy(f, a / f.name)
     for n in ['carvao', 's0', 's1', 's2', 's3', 's4']: shutil.copy(PEDRA / f'{n}.png', a / f'{n}.png')
+    shutil.copy(RAIZ / 'drive' / 'web' / 'pedras.webp', a / 'pedras.webp')  # fileira nova (diminuindo)
     for fmt in [x for x in sys.argv[1:] if x in FMT] or list(FMT):
         w, h = FMT[fmt]
         pano = AQUI / f'_pano-{fmt}.html'; pano.write_text(pano_html(fmt), encoding='utf-8')

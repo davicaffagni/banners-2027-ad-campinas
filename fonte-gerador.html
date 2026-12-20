@@ -333,6 +333,10 @@ function validarSetor(raw,lista,estrito){
     let n=key(s),ex=lista.find(x=>key(x)===n);
     if(!ex){const s2=s.replace(/(\s*[-–—,/]?\s*(campinas|goi[aâ]nia|goi[aá]s|go))+$/i,'').trim();
       if(s2&&s2!==s){const e2=lista.find(x=>key(x)===key(s2));if(e2){s=s2;n=key(s2);ex=e2;}}}
+    // "Guarujá Park - Trindade", "Guarujá Park Trindade": tira a cidade do fim se o resto for um nome conhecido
+    if(!ex){const w=s.split(/\s*[-–—,/]\s*|\s+/);
+      for(let i=w.length-1;i>=1&&!ex;i--){const cab=w.slice(0,i).join(' '),cau=w.slice(i).join(' ');
+        if(lista.some(x=>key(x)===key(cau))){const e2=lista.find(x=>key(x)===key(cab));if(e2){s=cab;n=key(cab);ex=e2;}}}}
     const mS=!ex&&s.match(_SUF);
     if(mS){ // confere só o nome do bairro e devolve com a numeração
       const suf=romano(mS[2]),r=validarSetor(mS[1],lista,estrito),c=x=>x+' '+suf;
