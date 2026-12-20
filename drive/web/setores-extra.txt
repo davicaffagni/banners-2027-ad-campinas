@@ -1,3 +1,18 @@
 # Nomes que faltam na base oficial (um por linha). Linhas com # são ignoradas.
 Vila Jaiara
 Guarujá Park
+# Congregações da AD Campinas encontradas na pesquisa de 20/12/2026 (Facebook, Instagram, Waze, igrejanet) que faltavam na base
+Serra das Brisas
+Belo Horizonte Sul
+Residencial Goiânia Viva
+Residencial Eli Forte
+Finsocial
+Conjunto Baliza
+Balneário Meia Ponte
+Independência Mansões
+Buriti Sereno
+Dona Íris
+Vila Emanoel
+Jardim Canedo
+Jardim Cabral
+Catedral da Família

@@ -37,7 +37,12 @@ DEFAULTS = {
     'logo': data_url('logo-adcampinas.png'), 'titulo': '2027 · Ano do Aperfeiçoamento — AD Campinas', 'incluirSede': False, 'estrito': True,
     # Base de nomes: bairros de Goiânia (Wikipédia) e Aparecida (OpenStreetMap) + 246 municípios de Goiás (IBGE).
     # Só nomes desta base são aceitos (com numeração I, II, III). Nomes que faltarem: drive/web/setores-extra.txt.
-    'setores': sorted({n.strip() for f in ('setores-go.txt', 'setores-extra.txt', 'setores-entorno.txt') for n in (WEB / f).read_text(encoding='utf-8').splitlines() if n.strip() and not n.startswith('#')}),
+    'setores': sorted({n.strip() for f in ('setores-go.txt', 'setores-extra.txt', 'setores-entorno.txt', 'congregacoes-ad-campinas.txt') for n in (WEB / f).read_text(encoding='utf-8').splitlines() if n.strip() and not n.startswith('#')}),
+    # Municípios: só eles são tirados do fim do nome ("Guarujá Park - Trindade" → "Guarujá Park"); bairros como "Sul" não
+    'cidades': sorted({n.strip() for n in (WEB / 'cidades-go.txt').read_text(encoding='utf-8').splitlines() if n.strip()} | {'Abadia', 'Aparecida', 'Canedo', 'S. Canedo', 'Goiânia'}),
+    # Exterior: "Cidade + País" (Dublin da Irlanda) ou cidade conhecida sozinha (drive/web/exterior-*.txt)
+    'exterior': {k: [n.strip() for n in (WEB / f'exterior-{k}.txt').read_text(encoding='utf-8').splitlines() if n.strip() and not n.startswith('#')]
+                 for k in ('lugares', 'cidades')},
     'typo': {'prefixo': 'AD CAMPINAS', 'fontSrc': 'upload', 'family': 'Poppins', 'uploadName': 'Poppins', 'fontData': ASSETS['popB'],
              'fontData2': ASSETS['popSB'], 'weight': '700', 'weightSetor': '600', 'sep': True, 'vazio': 'SEDE', 'cap': .708,
              'layout': 'inline', 'color': '#703D0F', 'colorSetor': '#924C0C', 'spacing': .04, 'ratio': 1, 'gap': .45,
@@ -77,7 +82,7 @@ CON = WEB / 'conemad'
 POS_C = {**POS, 'perfil': {'x': .5, 'y': .785, 'size': .03, 'maxW': .44, 'align': 'center', 'logo': OFF}}
 CONEMAD = {**DEFAULTS, 'driveApi': DRIVE_API, 'logo': data_url('logo-conemad.png'), 'titulo': '2027 · Ano do Aperfeiçoamento — CONEMAD-GO',
     'marca': 'CONEMAD-GO', 'msgFora': 'Não encontramos esta cidade de Goiás. Confira a grafia (use só o nome da cidade).',
-    'zipNome': 'Banners-CONEMAD-GO-2027.zip', 'incluirSede': False, 'estrito': True, 'exemplo': 'Sua Cidade',
+    'zipNome': 'Banners-CONEMAD-GO-2027.zip', 'exterior': None, 'cidades': None, 'incluirSede': False, 'estrito': True, 'exemplo': 'Sua Cidade',
     'setores': [n.strip() for n in (WEB / 'cidades-go.txt').read_text(encoding='utf-8').splitlines() if n.strip()],
     'typo': {**DEFAULTS['typo'], 'prefixo': '', 'vazio': ''},
     'formats': {k: {'img': 'data:image/jpeg;base64,' + base64.b64encode((CON / v).read_bytes()).decode(),
@@ -188,7 +193,7 @@ SOBRE = ('<main class="sb">'
   '<ul class="sb-d"><li><b>iPhone:</b> as artes abrem a tela de compartilhar. Toque em <em>Salvar imagem</em> para guardar em Fotos.</li>'
   '<li><b>Android:</b> as imagens vão direto para a Galeria.</li>'
   '<li><b>Gráfica:</b> o telão também sai em PDF (50,80 × 28,58 cm, 300 dpi).</li>'
-  '<li><b>Nomes aceitos:</b> bairros de Goiânia e Aparecida de Goiânia e as cidades de Goiás. Se o nome não for aceito, confira a grafia.</li></ul></section>'
+  '<li><b>Nomes aceitos:</b> as congregações da AD Campinas no Brasil e no exterior, da lista oficial da secretaria (pode escrever como no anuário: Jd., Res., Prq.). Se o nome não for aceito, confira a grafia ou toque em <b>Falar com a secretaria no WhatsApp</b>.</li></ul></section>'
   '<section class="card sb-c"><div class="kick">O que tem no portal</div><h2>Todo o conteúdo</h2>'
   '<div class="sb-a"><h3>AD Campinas</h3><p>A aba principal. Banners com <b>AD CAMPINAS - SETOR</b> no topo, em 6 formatos: telão, feed, stories, capas do YouTube e do Facebook e foto de perfil.</p>'
   + mini(WEB, 'ad', TODOS) +

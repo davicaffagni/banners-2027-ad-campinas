@@ -1,0 +1,416 @@
+# Congregações da AD Campinas (Goiânia), da lista oficial de igrejas (anuário, págs. 4–14), recebida em 20/12/2026.
+# Só o nome da congregação; o local entre parênteses no anuário (Aparecida, Trindade, S. Canedo...) fica de fora.
+# Abreviações por extenso: Jd. → Jardim, Prq. → Parque, Res. → Residencial, Ch. → Chácara, Cond. → Condomínio, Conj. → Conjunto, Dist. → Distrito.
+# As do exterior e do Ceará estão em exterior-cidades.txt.
+Campinas
+Abadia de Goiás
+Acreúna
+Aeroporto Sul
+Água Branca
+Alice Barbosa
+Alphaville
+Alto da Glória
+Alto do Vale
+Alto Paraíso
+Amazônia Central
+Amazônia II
+Amazônia III
+Amazônia Sul
+América Central
+América I
+América II
+Andreia Cristina
+Anhanguera I
+Anhanguera II
+Antônio Carlos
+Anuar Auad
+Araçu
+Aragoiânia
+Aruana Park
+Atheneu
+Avelinópolis
+Bairro Alvorada
+Bairro da Vitória
+Bairro Hilda
+Bairro Independência
+Bairro São Carlos
+Baliza
+Balneário Meia Ponte Central
+Balneário Meia Ponte II
+Barra Vento
+Beatriz Nascimento
+Bela Vista
+Belo Horizonte
+Boa Esperança
+Boa Vista
+Boa Vista II
+Bonfim
+Bonfinópolis
+Botânico II
+Brazabrantes
+Brisas da Mata
+Buena Vista
+Buena Vista II
+Bueno
+Buriti Sereno I
+Buriti Sereno II
+Buriti Sereno III
+Buritis
+Caldazinha
+Canadá
+Cândido de Queiroz
+Canedo Central
+Capelinha de Anicuns
+Capelinha de Leopoldo de Bulhões
+Capuava I
+Capuava II
+Caraíbas
+Caravelas
+Cardoso II
+Carolina Park
+Cascata
+Castelo Branco
+Caturaí
+Celina Park
+Center Ville
+Central Park
+Cerrado Central
+Cerrado I
+Cerrado VII
+Chácara Santa Luzia
+Chácara São Domingos
+Chácara São Pedro
+Chapadão do Céu
+Cidade das Praças
+Cidade Jardim
+Cidade Jardim Sul
+Cidade Livre
+Cidade Vera Cruz
+Cidade Vera Cruz I
+Cidade Vera Cruz II
+Colina Azul
+Colina Azul II
+Colinas de Homero
+Colonial Sul
+Colorado
+Condomínio das Esmeraldas
+Condomínio Portugal
+Conde dos Arcos
+Conjunto Nova Morada
+Conjunto Fabiana
+Cora Coralina
+Cristianópolis
+Cruzeiro do Bom Jardim
+Cruzeiro do Sul
+Curitiba I
+Curitiba II
+Curitiba III-A
+Curitiba III-B
+Curitiba IV
+Damolândia
+Della Penna
+Dergo
+Deuslândia
+Distrito Santa Maria
+Dom Bosco I
+Dom Bosco II
+Dom Fernando II
+Dom Rafael
+Dona Íris II
+Estrela Dalva
+Estrela Dalva II
+Estrela do Sul
+Expansul
+Faiçalville
+Fidelis
+Finsocial Central
+Finsocial I
+Finsocial II
+Finsocial III
+Flamboyant
+Florença II
+Floresta
+Floresta I
+Floresta II
+Fonte Cristalina
+Fonte das Águas I
+Fonte das Águas II
+Fortaleza
+Forte Ville
+Garavelo Central
+Garavelo II
+Garavelo Sul
+Gentil Meirelles
+Goiá Central
+Goiânia Sul
+Goiânia Viva
+Goianira Central
+Goianira II
+Goianira IV
+Gouvelândia
+Grajaú
+Guanabara Central
+Guanabara III
+Guarujá Park
+Helou
+Helvécia Central
+Helvécia II
+Hidrolândia
+Ibirapuera
+Independência Mansões
+Independência Mansões II
+Inhumas Central
+Ipês
+Itaberaí Central
+Itajá
+Itamaraty
+Itapuã
+Itauçu
+Itumbiara
+Jardim das Hortências
+Jataí
+Jardim Ana Lúcia
+Jardim Bela Morada
+Jardim Bela Vista
+Jardim Belo Horizonte
+Jardim Bonanza
+Jardim Brasil
+Jardim da Luz
+Jardim das Acácias
+Jardim das Rosas
+Jardim Europa
+Jardim Flamboyant
+Jardim Goiás
+Jardim Goiás II
+Jardim Itaipu
+Jardim Itaipu II
+Jardim Itarumã
+Jardim Marista
+Jardim Olímpico
+Jardim Rio Grande
+Jardim Scala
+Jardim Scala Extensão
+Jardim Sevilha
+Jardim Tropical
+Jardim Uirapuru
+Jardim Veneza
+Jardim Vitória
+João Braz
+Lago Azul
+Lago Azul II
+Laguna Park
+Leopoldo de Bulhões
+Liberdade
+Limoeiro
+London Park
+Los Angeles I
+Madre Germana I
+Madre Germana II
+Madre Germana II-A
+Madre Germana II-B
+Mansões Paraíso
+Maranata
+Mariápolis
+Mariliza
+Marinápolis
+Marista Sul
+Marques de Abreu
+Maysa
+Maysa III
+Mineiros
+Mirabel
+Miramar
+Monjolo
+Mont Serrat
+Monte Pascoal
+Morada do Sol
+Mundo Novo
+Negrão de Lima
+Nerópolis
+Nerópolis I
+Nova Esperança
+Nova Goiânia
+Nova Olinda
+Nova Veneza
+Novo Horizonte
+Olhos d'Água
+Olinda
+Oliveiras
+Oloana
+Ordália
+Paineiras
+Palmares
+Pampulha
+Panorama
+Papilon Park
+Parque das Nações
+Parque Solar
+Perim
+Perpétuo Socorro
+Ponta Kayana
+Pontal Sul
+Pontal Sul II
+Pontal Sul II-A
+Pôr do Sol
+Portelândia
+Porto Seguro
+Povoado Santa Maria
+Presidente
+Primavera
+Progresso
+Parque Alvorada
+Parque Atalaia
+Parque Boa Vista
+Parque das Acácias
+Parque dos Buritis
+Parque dos Girassóis
+Parque Eldorado Oeste
+Parque Itália
+Parque Oeste Industrial
+Parque Real
+Parque Santa Cruz
+Parque São Jorge
+Parque Tremendão IV
+Quirinópolis
+Real Conquista
+Real Conquista II
+Real Grandeza
+Recanto das Minas Gerais
+Recanto do Bosque
+Recanto dos Dourados
+Renata Park
+Residencial Araci Amaral
+Residencial Araguaia
+Residencial Boa Vista
+Residencial Campos Dourados
+Residencial Cidade Verde
+Residencial Dom Bosco
+Residencial Eli Forte
+Residencial Flor do Ipê
+Residencial Florença
+Residencial Flórida
+Residencial Garavelo Park
+Residencial Itaipu
+Residencial Itaipu II
+Residencial Itanhangá
+Residencial Jair Ferreira
+Residencial Kátia
+Residencial Morumbi
+Residencial Nova Aurora
+Residencial Paraíso I
+Residencial Paranaíba
+Residencial Paulo Estrela
+Residencial Petrópolis
+Residencial Prado
+Residencial Rio Verde
+Residencial Santa Fé I
+Residencial Santa Luzia
+Residencial Tocantins
+Residencial Triunfo
+Residencial Vieira
+Residencial Village Campos Verdes
+Retiro do Bosque
+Rio Branco
+Rio Dourado
+Rio Formoso
+Rio Verde
+Ronelândia
+Rosa do Sul
+Rosa dos Ventos
+Rosa Mansões
+Samarah
+Santa Amália
+Santa Cecília
+Santa Edwiges
+Santa Efigênia
+Santa Fé
+Santa Fé I
+Santa Fé II
+Santa Helena
+Santa Helena de Goiás
+Santa Rita Central
+Santa Rita Conjunto
+Santo Antônio da Barra
+Santo Antônio de Goiás
+Santo Hilário
+Santos Dumont I
+Santos Dumont II
+São Bernardo
+São Bernardo I
+São Bernardo II
+São Carlos II
+São Conrado
+São Domingos I
+São Domingos II
+São Francisco
+São Francisco II
+São José
+São José II
+São Judas Tadeu
+São Leopoldo
+São Marcos
+São Miguel do Passa Quatro
+Serra Azul
+Serra das Brisas
+Serra Dourada II
+Serra Dourada II-A
+Serra Dourada III
+Setor Bandeirantes
+Setor Barcelos
+Setor Cristina
+Setor JK
+Setor Marabá
+Setor Oeste
+Setor Sul
+Silvânia
+Sítio Santa Luzia
+Soares Ville
+Solange Park
+Solar Bouganville
+Solar Cardoso
+Solar Santa Rita
+Solar São Francisco
+Solar Ville
+Sudoeste Central
+Sudoeste I
+Tancredo Neves
+Terezópolis
+Terra Prometida
+Tiradentes
+Tocantins
+Tremendão I
+Tremendão II
+Tremendão III
+Trindade Central
+Triunfo II
+Triunfo III
+Tropical
+Tropical Ville
+Urias Magalhães
+Urias Magalhães II
+Vale do Sol
+Vale dos Sonhos
+Vargem Bonita
+Veiga Jardim III
+Vera Cruz I
+Vera Cruz II
+Vianópolis
+Vila Bandeirantes
+Vila Boa
+Vila Brasília
+Vila Concórdia
+Vila Galvão
+Vila João Vaz
+Vila Luciana
+Vila Maria Central
+Vila Maria I
+Vila Maria II
+Vila Moraes
+Vila Mutirão
+Vila Rizzo
+Vila Romana
+Vila Rosa
+Vila Sousa
+Villa Sul
+Vista Bela
+Vitória III

@@ -1,0 +1,97 @@
+# Países e regiões do exterior. Aceita "Cidade + País" (ex.: Dublin da Irlanda, Lisboa - Portugal) ou só o país.
+Irlanda
+Portugal
+Espanha
+Itália
+França
+Alemanha
+Inglaterra
+Reino Unido
+Escócia
+País de Gales
+Suíça
+Bélgica
+Holanda
+Países Baixos
+Luxemburgo
+Áustria
+Suécia
+Noruega
+Dinamarca
+Finlândia
+Islândia
+Polônia
+Hungria
+República Tcheca
+Croácia
+Romênia
+Grécia
+Malta
+Chipre
+Ucrânia
+Rússia
+Turquia
+Estados Unidos
+EUA
+USA
+Canadá
+México
+Japão
+China
+Coreia do Sul
+Índia
+Filipinas
+Austrália
+Nova Zelândia
+Israel
+Emirados Árabes
+Catar
+Arábia Saudita
+Angola
+Moçambique
+Cabo Verde
+Guiné-Bissau
+São Tomé e Príncipe
+África do Sul
+Paraguai
+Argentina
+Uruguai
+Chile
+Bolívia
+Peru
+Colômbia
+Venezuela
+Equador
+Guiana Francesa
+Guiana
+Suriname
+Panamá
+Costa Rica
+Cuba
+República Dominicana
+Haiti
+Flórida
+Massachusetts
+Nova Jersey
+New Jersey
+Nova York
+New York
+Connecticut
+Texas
+Califórnia
+Geórgia
+Carolina do Norte
+Pensilvânia
+Lleida
+Lisboa
+NJ
+Malawi
+Malawi, África
+África
+Paquistão
+Ceará
+CE
+Lisboa, Portugal
+NJ, EUA
+Nova Jersey, EUA
+Lleida, Espanha

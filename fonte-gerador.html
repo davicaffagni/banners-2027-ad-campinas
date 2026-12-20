@@ -316,27 +316,38 @@ function capitalizarSe(s){return s===s.toLowerCase()||s===s.toUpperCase()?capita
 function validarSetor(raw,lista,estrito){
   let s=(raw||'').replace(/\s+/g,' ').trim();
   // remove o que o padrão já coloca: "AD Campinas -", "Setor", "Congregação"
-  s=s.replace(/^(a\.?\s*d\.?|assembl[eé]ia\s+de\s+deus)(\s+|\.\s*|\s*[-–—:]\s*)(campinas(\s*goi[aâ]nia)?\s*[-–—:]?\s*)?/i,'').replace(/^(congrega[cç][aã]o|igreja)\s*[-–—:]?\s*/i,'').replace(/^setor\s*[-–—:]\s*/i,'').replace(/^[-–—:.\s]+|[-–—:.\s]+$/g,'');
+  const _AD=/^(a\.?\s*d\.?|assembl[eé]ia\s+de\s+deus)(\s+|\.\s*|\s*[-–—:]\s*)(campinas(\s*goi[aâ]nia)?\s*[-–—:]?\s*)?/i;
+  if(_AD.test(s)){const resto=s.replace(_AD,'').trim();if(resto){const r=validarSetor(resto,lista,estrito);
+    return{ok:false,erro:'Não escreva “AD” antes do nome — a arte já traz o nome da igreja. Digite só o nome do setor'+((r.ok||(r.sugestoes||[]).length)?'. Toque no nome certo:':'.'),sugestoes:r.ok?[r.nome]:(r.sugestoes||[])};}}
+  s=s.replace(/^(congrega[cç][aã]o|igreja)\s*[-–—:]?\s*/i,'').replace(/^setor\s*[-–—:]\s*/i,'').replace(/^[-–—:.\s]+|[-–—:.\s]+$/g,'');
   // abreviações comuns: Jd → Jardim, St → Setor, Pq → Parque, Vl → Vila, Res → Residencial, Cj/Conj → Conjunto
-  const ABR={jd:'Jardim',jdm:'Jardim',st:'Setor',set:'Setor',pq:'Parque',pqe:'Parque',vl:'Vila',res:'Residencial',resid:'Residencial',cj:'Conjunto',conj:'Conjunto'};
-  s=s.replace(/^([A-Za-z]{2,5})\.?\s+/,(m,w)=>ABR[w.toLowerCase()]?ABR[w.toLowerCase()]+' ':m);
+  const ABR={jd:'Jardim',jdm:'Jardim',st:'Setor',set:'Setor',pq:'Parque',pqe:'Parque',vl:'Vila',res:'Residencial',resid:'Residencial',cj:'Conjunto',conj:'Conjunto',prq:'Parque',pk:'Parque',prk:'Parque',jard:'Jardim',cond:'Condomínio',ch:'Chácara',chac:'Chácara',dist:'Distrito',vla:'Vila'};
+  s=s.replace(/\s+prq\.?(?=\s|$|[(,-])/i,' Park');s=s.replace(/^([A-Za-z]{2,5})(?:\.\s*|\s+)/,(m,w)=>ABR[w.toLowerCase()]?ABR[w.toLowerCase()]+' ':m);
   if(!s)return{ok:false,erro:'Digite o nome do seu setor.'};
   if(/^(a )?(sede|templo sede|templo central|igreja sede|sede central)$/.test(normTxt(s))&&typeof STATE!=='undefined'&&STATE.formats)return{ok:false,erro:STATE.incluirSede?'Para a Sede não precisa digitar nome: apague esta linha e marque “Incluir também a versão da Sede”, logo abaixo da caixa.':'Aqui vai o nome do seu setor (ex.: Vila Rosa), não o nome da Sede ou do templo.'};
-  if(/[^\p{L}\p{N}\s.'’()-]/u.test(s))return{ok:false,erro:'Use apenas letras, números e espaços — sem emojis ou símbolos.'};
+  if(/[^\p{L}\p{N}\s.,'’()-]/u.test(s))return{ok:false,erro:'Use apenas letras, números e espaços — sem emojis ou símbolos.'};
   if(s.length<3)return{ok:false,erro:'Nome muito curto. Escreva o nome completo do setor.'};
   if(s.length>60)return{ok:false,erro:'Nome muito longo (máximo 60 caracteres).'};
   const avisos=[];
   if(lista&&lista.length){
     // "Setor Bueno" e "Bueno" contam como o mesmo nome; o prefixo (Setor/Bairro) segue o que o líder escreveu
     const PRE=/^(setor|bairro|st) /i,key=x=>normTxt(x).replace(/^(setor|bairro|st) /,'');
-    const pref=(s.match(/^(setor|bairro) /i)||[''])[0],PRE2=/^(setor|bairro|st\.?) /i,mostrar=x=>pref?capitalizar(pref.trim())+' '+x.replace(PRE2,''):x.replace(PRE,'');
+    const pref=(s.match(/^(setor|bairro) /i)||[''])[0],PRE2=/^(setor|bairro|st\.?) /i,mostrar=x=>(pref?capitalizar(pref.trim())+' '+x.replace(PRE2,''):x.replace(PRE,'')).replace(/^Park /,'Parque ');
     let n=key(s),ex=lista.find(x=>key(x)===n);
     if(!ex){const s2=s.replace(/(\s*[-–—,/]?\s*(campinas|goi[aâ]nia|goi[aá]s|go))+$/i,'').trim();
       if(s2&&s2!==s){const e2=lista.find(x=>key(x)===key(s2));if(e2){s=s2;n=key(s2);ex=e2;}}}
     // "Guarujá Park - Trindade", "Guarujá Park Trindade": tira a cidade do fim se o resto for um nome conhecido
     if(!ex){const w=s.split(/\s*[-–—,/]\s*|\s+/);
       for(let i=w.length-1;i>=1&&!ex;i--){const cab=w.slice(0,i).join(' '),cau=w.slice(i).join(' ');
-        if(lista.some(x=>key(x)===key(cau))){const e2=lista.find(x=>key(x)===key(cab));if(e2){s=cab;n=key(cab);ex=e2;}}}}
+        const CID=(typeof STATE!=='undefined'?STATE:typeof S!=='undefined'?S:{}).cidades||lista;if(CID.some(x=>key(x)===key(cau))){const e2=lista.find(x=>key(x)===key(cab)),m2=!e2&&cab.match(_SUF);if(e2||(m2&&lista.some(x=>key(x)===key(m2[1])))){s=cab;n=key(cab);ex=e2;}else{const r5=validarSetor(cab,lista,estrito);if(r5.ok)return r5;}}}}
+    // Prefixo a mais: "Residencial Morada do Sol", "Jardim Bueno", "Parque das Nações" → nome da base com o prefixo que o líder escreveu
+    if(!ex){const mp=s.match(/^(residencial|parque|park|conjunto|condom[ií]nio|ch[aá]cara)\s+(.+)$/i);
+      if(mp&&key(mp[2]).length>=3){const alt=[mp[2],'Park '+mp[2],'Parque '+mp[2]].map(key),e4=lista.find(x=>alt.includes(key(x)));
+        if(e4){const pf=/^park$/i.test(mp[1])?'Parque':capitalizar(mp[1]),r4=mostrar(e4).replace(/^(park|parque)\s+/i,'');
+          return{ok:true,nome:pf+' '+r4,avisos:['Ajustado para a forma por extenso.']};}}}
+    // "Trindade Central", "Itaberaí Centro", "Parque Amazônia Central": congregação central de uma cidade ou bairro da base
+    if(!ex){const mc=s.match(/^(.+?)\s*[-–]?\s+(central|centro)$/i);if(mc){const e3=lista.find(x=>key(x)===key(mc[1]));
+      if(e3)return{ok:true,nome:mostrar(e3)+' '+capitalizar(mc[2]),avisos};}}
     const mS=!ex&&s.match(_SUF);
     if(mS){ // confere só o nome do bairro e devolve com a numeração
       const suf=romano(mS[2]),r=validarSetor(mS[1],lista,estrito),c=x=>x+' '+suf;
@@ -344,6 +355,19 @@ function validarSetor(raw,lista,estrito){
       return{...r,sugestoes:(r.sugestoes||[]).map(c),manter:r.manter?c(r.manter):undefined};
     }
     if(ex){const nm=mostrar(ex);if(nm!==s)avisos.push('Ajustado para a grafia oficial.');return{ok:true,nome:nm,avisos};}
+    const EXT=(typeof STATE!=='undefined'?STATE:typeof S!=='undefined'?S:{}).exterior;
+    if(EXT){const cid=EXT.cidades.find(x=>key(x)===n);
+      if(cid)return{ok:true,nome:cid,avisos};
+      const ws=s.split(/[^\p{L}\p{N}]+/u).filter(Boolean),LIG=['da','de','do','das','dos','na','no','nas','nos','em'];
+      for(const L of EXT.lugares){const k=key(L).split(' ').length;if(ws.length<=k||normTxt(ws.slice(-k).join(' '))!==key(L))continue;
+        let h=ws.slice(0,-k);if(h.length>1&&LIG.includes(h[h.length-1].toLowerCase()))h.pop();
+        const cab=h.join(' ');if(normTxt(cab).length<3||LIG.includes(normTxt(cab)))continue;
+        const ck=EXT.cidades.find(x=>key(x)===key(cab));if(!ck)continue;const cp=ck+' - '+L;
+        if(s===cp)return{ok:true,nome:cp,avisos};
+        return{ok:false,erro:'Como o nome vai aparecer no banner? Toque numa opção:',sugestoes:[ck,cp]};}
+      // país conhecido, mas cidade fora da lista oficial: não aceita e orienta a falar com a secretaria
+      const ul=EXT.lugares.find(L=>{const k=key(L).split(' ').length;return ws.length>k&&normTxt(ws.slice(-k).join(' '))===key(L);})||EXT.lugares.find(L=>key(L)===n);
+      if(ul)return{ok:false,erro:'Esta congregação ainda não está cadastrada no portal. Fale com a secretaria para incluir.'};}
     if(!estrito&&_aceitos.has(n))return{ok:true,nome:capitalizarSe(s),avisos};
     // sugestões: só as mais próximas (até 25% de diferença e no máx. 1 letra a mais que a melhor), sem repetir
     const tol=Math.max(2,Math.round(n.length*.25));
@@ -352,7 +376,7 @@ function validarSetor(raw,lista,estrito){
     // nomes da base que contêm o que foi digitado (Monte Sião → Residencial Monte Sião) vêm primeiro
     if(n.length>=5)sug=[...lista.filter(x=>{const nx=key(x);return nx!==n&&nx.length>=6&&(nx.includes(n)||(!sug.length&&n.includes(nx)));}).slice(0,3),...sug];
     sug=[...new Map(sug.map(x=>[key(x),mostrar(x)])).values()];
-    if(estrito)return{ok:false,erro:sug.length?'Não encontramos esse setor. Toque no nome certo:':((typeof STATE!=='undefined'&&STATE.msgFora)||'Este nome não está na base de setores e cidades de Goiás. Confira a grafia ou peça a inclusão à secretaria.'),sugestoes:sug.slice(0,4)};
+    if(estrito)return{ok:false,erro:sug.length?'Não encontramos esse setor. Toque no nome certo:':((typeof STATE!=='undefined'&&STATE.msgFora)||'Este nome não está na lista de congregações. Confira a grafia ou fale com a secretaria para incluir.'),sugestoes:sug.slice(0,4)};
     // Lista como base (não obrigatória): parecido com um nome conhecido → pergunta; nome próprio da congregação → aceita
     if(sug.length)return{ok:false,erro:'Confira a grafia. Toque no nome certo:',sugestoes:sug.slice(0,3),manter:capitalizarSe(s)};
   }
@@ -514,6 +538,7 @@ a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none
 .it.ok .ic{background:#4a8a45}.it.no .ic{background:#c2562e}
 .it .tx{flex:1;min-width:0}.it .nm{font-weight:800;color:var(--ink)}.it small{display:block;color:var(--mut);font-size:12.5px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ctt{margin-top:14px;padding-top:12px;border-top:1px dashed #efcdb9;text-align:center}.ctt span{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}.ctt .btn{display:inline-block;width:auto;padding:12px 22px;text-decoration:none;background:#1f9d55;color:#fff;border-radius:99px;font-weight:800;font-size:14px}
 .chips button{border:1px solid #efcdb9;background:#fff;color:#a8431c;border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:800}
 .chips button:hover{background:var(--brown);border-color:var(--brown);color:#fff}.chips .rm{color:var(--mut);border-color:#eadccf;font-weight:300}
 .dl .btn.drv{margin-top:12px;background:#fff;color:var(--brown);box-shadow:inset 0 0 0 1.5px var(--brown)}.dl .btn.drv:hover{background:var(--brown);color:#fff}.dl .btn.drv:disabled{opacity:.7;cursor:wait}
@@ -703,7 +728,7 @@ footer .oline{width:120px;margin:0 auto 16px}
     res.innerHTML=`<b>${erros.length?(erros.length>1?`⚠ ${erros.length} nomes de setor errados · corrija para liberar o download`:`⚠ Nome do setor errado · corrija para liberar o download`):`Tudo certo! ${rs.length+(sede?1:0)} banner(s) por formato`}</b><div class="lst">`+
       (sede?okIt('','Versão da Sede'):'')+
       rs.map((x,i)=>x.r.ok?okIt(x.r.nome,x.r.avisos.join(' ')):
-        `<div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">“${esc(x.l)}”</span><small>${esc(x.r.erro)}</small>${(x.r.sugestoes&&x.r.sugestoes.length)||x.r.dup?`<div class="chips">${(x.r.sugestoes||[]).map(s=>`<button data-i="${i}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}${x.r.manter?`<button data-i="${i}" data-s="${esc(x.r.manter)}" data-k="1" class="rm">manter “${esc(x.r.manter)}”</button>`:''}<button data-i="${i}" data-s="" class="rm">remover</button></div>`:''}</div></div>`).join('')+'</div>';
+        `<div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">“${esc(x.l)}”</span><small>${esc(x.r.erro)}</small>${(x.r.sugestoes&&x.r.sugestoes.length)||x.r.dup?`<div class="chips">${(x.r.sugestoes||[]).map(s=>`<button data-i="${i}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}${x.r.manter?`<button data-i="${i}" data-s="${esc(x.r.manter)}" data-k="1" class="rm">manter “${esc(x.r.manter)}”</button>`:''}<button data-i="${i}" data-s="" class="rm">remover</button></div>`:''}</div></div>`).join('')+'</div>'+(erros.some(x=>!/Como o nome vai aparecer|Não escreva/.test(x.r.erro))?`<div class="ctt"><span>Seu setor não aparece na lista?</span><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/5562982260692?text=${encodeURIComponent('Olá! Não encontro o meu setor no portal adcampinas.com: '+erros.filter(x=>!/Como o nome vai aparecer|Não escreva/.test(x.r.erro)).map(x=>'“'+x.l+'”').join(', ')+'. Podem incluir?')}">Falar com a secretaria no WhatsApp</a></div>`:'');
     res.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(b.dataset.k)_aceitos.add(chaveAceita(b.dataset.s));const L=linhas();if(b.dataset.s)L[+b.dataset.i]=b.dataset.s;else L.splice(+b.dataset.i,1);inp.value=L.join('\n');validar();});
     if(erros.length){nomes=null;render();res.scrollIntoView({behavior:'smooth',block:'center'});return;}
     inp.value=rs.map(x=>x.r.nome).join('\n');
