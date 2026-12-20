@@ -319,15 +319,15 @@ function validarSetor(raw,lista,estrito){
   // remove o que o padrão já coloca: "AD Campinas -", "Setor", "Congregação"
   const _AD=/^(a\.?\s*d\.?|assembl[eé]ia\s+de\s+deus)(\s+|\.\s*|\s*[-–—:]\s*)(campinas(\s*goi[aâ]nia)?\s*[-–—:]?\s*)?/i;
   if(_AD.test(s)){const resto=s.replace(_AD,'').trim();if(resto){const r=validarSetor(resto,lista,estrito);
-    return{ok:false,erro:'Não escreva “AD” antes do nome — a arte já traz o nome da igreja. Digite só o nome do setor'+((r.ok||(r.sugestoes||[]).length)?'. Toque no nome certo:':'.'),sugestoes:r.ok?[r.nome]:(r.sugestoes||[])};}}
+    return{ok:false,erro:'Não escreva “AD” antes do nome — a arte já traz o nome da igreja. Digite só o nome da localidade'+((r.ok||(r.sugestoes||[]).length)?'. Toque no nome certo:':'.'),sugestoes:r.ok?[r.nome]:(r.sugestoes||[])};}}
   s=s.replace(/^(congrega[cç][aã]o|igreja)\s*[-–—:]?\s*/i,'').replace(/^setor\s*[-–—:]\s*/i,'').replace(/^[-–—:.\s]+|[-–—:.\s]+$/g,'');
   // abreviações comuns: Jd → Jardim, St → Setor, Pq → Parque, Vl → Vila, Res → Residencial, Cj/Conj → Conjunto
   const ABR={jd:'Jardim',jdm:'Jardim',st:'Setor',set:'Setor',pq:'Parque',pqe:'Parque',vl:'Vila',res:'Residencial',resid:'Residencial',cj:'Conjunto',conj:'Conjunto',prq:'Parque',pk:'Parque',prk:'Parque',jard:'Jardim',cond:'Condomínio',ch:'Chácara',chac:'Chácara',dist:'Distrito',vla:'Vila'};
   s=s.replace(/\s+prq\.?(?=\s|$|[(,-])/i,' Park');s=s.replace(/^([A-Za-z]{2,5})(?:\.\s*|\s+)/,(m,w)=>ABR[w.toLowerCase()]?ABR[w.toLowerCase()]+' ':m);
-  if(!s)return{ok:false,erro:'Digite o nome do seu setor.'};
-  if(/^(a )?(sede|templo sede|templo central|igreja sede|sede central)$/.test(normTxt(s))&&typeof STATE!=='undefined'&&STATE.formats)return{ok:false,erro:STATE.incluirSede?'Para a Sede não precisa digitar nome: apague esta linha e marque “Incluir também a versão da Sede”, logo abaixo da caixa.':'Aqui vai o nome do seu setor (ex.: Vila Rosa), não o nome da Sede ou do templo.'};
+  if(!s)return{ok:false,erro:'Digite o nome da sua localidade.'};
+  if(/^(a )?(sede|templo sede|templo central|igreja sede|sede central)$/.test(normTxt(s))&&typeof STATE!=='undefined'&&STATE.formats)return{ok:false,erro:STATE.incluirSede?'Para a Sede não precisa digitar nome: apague esta linha e marque “Incluir também a versão da Sede”, logo abaixo da caixa.':'Aqui vai o nome da sua localidade (ex.: Vila Rosa), não o nome da Sede ou do templo.'};
   if(/[^\p{L}\p{N}\s.,'’()-]/u.test(s))return{ok:false,erro:'Use apenas letras, números e espaços — sem emojis ou símbolos.'};
-  if(s.length<3)return{ok:false,erro:'Nome muito curto. Escreva o nome completo do setor.'};
+  if(s.length<3)return{ok:false,erro:'Nome muito curto. Escreva o nome completo da localidade.'};
   if(s.length>60)return{ok:false,erro:'Nome muito longo (máximo 60 caracteres).'};
   const avisos=[];
   if(lista&&lista.length){
@@ -368,7 +368,7 @@ function validarSetor(raw,lista,estrito){
         return{ok:false,erro:'Como o nome vai aparecer no banner? Toque numa opção:',sugestoes:[ck,cp]};}
       // país conhecido, mas cidade fora da lista oficial: não aceita e orienta a falar com a secretaria
       const ul=EXT.lugares.find(L=>{const k=key(L).split(' ').length;return ws.length>k&&normTxt(ws.slice(-k).join(' '))===key(L);})||EXT.lugares.find(L=>key(L)===n);
-      if(ul)return{ok:false,erro:'Esta congregação ainda não está cadastrada no portal. Fale com a secretaria para incluir.'};}
+      if(ul)return{ok:false,erro:'Esta congregação ainda não está cadastrada no portal. Confira a grafia ou peça a inclusão à secretaria.'};}
     if(!estrito&&_aceitos.has(n))return{ok:true,nome:capitalizarSe(s),avisos};
     // sugestões: só as mais próximas (até 25% de diferença e no máx. 1 letra a mais que a melhor), sem repetir
     const tol=Math.max(2,Math.round(n.length*.25));
@@ -377,7 +377,7 @@ function validarSetor(raw,lista,estrito){
     // nomes da base que contêm o que foi digitado (Monte Sião → Residencial Monte Sião) vêm primeiro
     if(n.length>=5)sug=[...lista.filter(x=>{const nx=key(x);return nx!==n&&nx.length>=6&&(nx.includes(n)||(!sug.length&&n.includes(nx)));}).slice(0,3),...sug];
     sug=[...new Map(sug.map(x=>[key(x),mostrar(x)])).values()];
-    if(estrito)return{ok:false,erro:sug.length?'Não encontramos esse setor. Toque no nome certo:':((typeof STATE!=='undefined'&&STATE.msgFora)||'Este nome não está na lista de congregações. Confira a grafia ou fale com a secretaria para incluir.'),sugestoes:sug.slice(0,4)};
+    if(estrito)return{ok:false,erro:sug.length?'Não encontramos essa localidade. Toque no nome certo:':((typeof STATE!=='undefined'&&STATE.msgFora)||'Este nome não está na lista de congregações. Confira a grafia ou peça a inclusão à secretaria.'),sugestoes:sug.slice(0,4)};
     // Lista como base (não obrigatória): parecido com um nome conhecido → pergunta; nome próprio da congregação → aceita
     if(sug.length)return{ok:false,erro:'Confira a grafia. Toque no nome certo:',sugestoes:sug.slice(0,3),manter:capitalizarSe(s)};
   }
@@ -633,9 +633,9 @@ footer .oline{width:120px;margin:0 auto 16px}
 <main class="app">
   <section class="panel card">
     <div class="kick">Banners oficiais 2027</div>
-    <h2>Seus setores</h2>
+    <h2>Sua localidade</h2>
     <p class="help">Escreva um nome por linha. O <b>AD CAMPINAS -</b> entra automaticamente, na fonte e na posição oficiais da arte.</p>
-    <p class="avs" id="avs"><span>⚠</span><span>Escreva <b>só o nome do setor</b>, por extenso: <b>sem “AD” na frente</b> e <b>sem abreviações</b> (ex.: Jardim Aurora, e não “AD Jd. Aurora”). O “AD CAMPINAS -” entra sozinho no banner. <b>Com o nome errado, o download não é liberado.</b></span></p><div class="ta"><textarea id="setor" placeholder="Vila Rosa&#10;Jardim Aurélia" spellcheck="false"></textarea></div>
+    <p class="avs" id="avs"><span>⚠</span><span>Escreva <b>só o nome da localidade</b>, sem “AD” na frente. <b>Com o nome errado, o download não é liberado.</b></span></p><div class="ta"><textarea id="setor" placeholder="Vila Rosa&#10;Jardim Aurélia" spellcheck="false"></textarea></div>
     <label class="sw" id="sedeL"><input type="checkbox" id="sede"><span class="tg"></span>Incluir também a versão da Sede</label>
     <button class="btn gold" id="ok">Conferir nomes</button>
     <div class="res" id="res"></div>
@@ -696,7 +696,7 @@ footer .oline{width:120px;margin:0 auto 16px}
   if(tv.length){const r=document.createElement('div');r.className='row-tv';tv.forEach(f=>r.appendChild(mk(f,'tv')));stage.appendChild(r);}
   if(tv.length&&fmts.length>tv.length)stage.insertAdjacentHTML('beforeend','<div class="demo-tag demo-mid"></div>');
   if(ph.length){const r=document.createElement('div');r.className='row-ph';ph.forEach(f=>r.appendChild(mk(f,'phone')));stage.appendChild(r);}
-  if(cv.length){stage.insertAdjacentHTML('beforeend','<div class="cv-t"><div class="kick">Para as páginas do setor</div><h4>Capas e foto de perfil</h4></div>');const r=document.createElement('div');r.className='row-cv';cv.forEach(f=>r.appendChild(mk(f,'cv'+(f.w===f.h?' round':''))));stage.appendChild(r);}
+  if(cv.length){stage.insertAdjacentHTML('beforeend','<div class="cv-t"><div class="kick">Para as páginas da congregação</div><h4>Capas e foto de perfil</h4></div>');const r=document.createElement('div');r.className='row-cv';cv.forEach(f=>r.appendChild(mk(f,'cv'+(f.w===f.h?' round':''))));stage.appendChild(r);}
   if(!fmts.length)stage.insertAdjacentHTML('beforeend','<div class="empty">Nenhuma arte disponível neste portal.</div>');
   const linhas=()=>inp.value.split('\n').map(s=>s.trim()).filter(Boolean);
   const exemplo=()=>{const l=linhas()[0];const ex=STATE.exemplo||'Seu Setor';if(!l)return ex;const r=validarSetor(l,STATE.setores,false);return r.ok?r.nome:ex;};
@@ -707,7 +707,7 @@ footer .oline{width:120px;margin:0 auto 16px}
     stage.classList.toggle('demo',!nomes);$('demo').style.display=nomes?'none':'';
     const temErro=res.classList.contains('err');
     stage.querySelectorAll('.demo-tag').forEach(d=>{d.classList.toggle('erro',temErro);d.style.display=nomes?'none':'';
-      d.textContent=temErro?'⚠ Nome do setor não aceito · corrija acima para liberar o download':'⚠ Exemplo · digite o nome certo do setor acima e toque em Conferir nomes';});
+      d.textContent=temErro?'⚠ Nome da localidade não aceito · corrija acima para liberar o download':'⚠ Exemplo · digite o nome certo da localidade acima e toque em Conferir nomes';});
     btns.forEach(b=>b.classList.toggle('off',!nomes));acts.style.display=nomes?'block':'none';
     $('ttl').textContent=nomes?mostra(nome):'Seu banner';
     tabs.innerHTML='';
@@ -716,20 +716,20 @@ footer .oline{width:120px;margin:0 auto 16px}
     preparar();pendentes=null;ajustaAll();
   };
   const avisar=()=>{
-    if(!res.classList.contains('err')){res.className='res err';res.innerHTML='<b>Falta o nome do setor</b><div class="lst"><div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">Digite o nome do setor e toque em “Conferir nomes”.</span><small>O download só é liberado com o nome certo do setor.</small></div></div></div>';render();}
+    if(!res.classList.contains('err')){res.className='res err';res.innerHTML='<b>Falta o nome da localidade</b><div class="lst"><div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">Digite o nome da localidade e toque em “Conferir nomes”.</span><small>O download só é liberado com o nome certo da localidade.</small></div></div></div>';render();}
     res.scrollIntoView({behavior:'smooth',block:'center'});res.classList.remove('pisca');void res.offsetWidth;res.classList.add('pisca');};
   const validar=()=>{
     const ls=linhas(),sede=$('sede').checked;
-    if(!ls.length&&!sede){nomes=null;res.className='res err';res.innerHTML='<b>Digite pelo menos um setor (um por linha).</b>';render();inp.focus();return;}
+    if(!ls.length&&!sede){nomes=null;res.className='res err';res.innerHTML='<b>Digite pelo menos uma localidade (uma por linha).</b>';render();inp.focus();return;}
     const rs=ls.map(l=>({l,r:validarSetor(l,STATE.setores,STATE.estrito)}));
     const vistos=new Set();rs.forEach(x=>{if(x.r.ok){const k=normTxt(x.r.nome);if(vistos.has(k))x.r={ok:false,erro:'Nome repetido na lista.',dup:true};vistos.add(k);}});
     const erros=rs.filter(x=>!x.r.ok);
     const okIt=(n,extra)=>`<div class="it ok"><span class="ic">✓</span><div class="tx"><span class="nm">${esc(mostra(n))}</span>${extra?`<small>${esc(extra)}</small>`:''}</div></div>`;
     res.className='res '+(erros.length?'err':'ok');
-    res.innerHTML=`<b>${erros.length?(erros.length>1?`⚠ ${erros.length} nomes de setor errados · corrija para liberar o download`:`⚠ Nome do setor errado · corrija para liberar o download`):`Tudo certo! ${rs.length+(sede?1:0)} banner(s) por formato`}</b><div class="lst">`+
+    res.innerHTML=`<b>${erros.length?(erros.length>1?`⚠ ${erros.length} nomes de localidade errados · corrija para liberar o download`:`⚠ Nome da localidade errado · corrija para liberar o download`):`Tudo certo! ${rs.length+(sede?1:0)} banner(s) por formato`}</b><div class="lst">`+
       (sede?okIt('','Versão da Sede'):'')+
       rs.map((x,i)=>x.r.ok?okIt(x.r.nome,x.r.avisos.join(' ')):
-        `<div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">“${esc(x.l)}”</span><small>${esc(x.r.erro)}</small>${(x.r.sugestoes&&x.r.sugestoes.length)||x.r.dup?`<div class="chips">${(x.r.sugestoes||[]).map(s=>`<button data-i="${i}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}${x.r.manter?`<button data-i="${i}" data-s="${esc(x.r.manter)}" data-k="1" class="rm">manter “${esc(x.r.manter)}”</button>`:''}<button data-i="${i}" data-s="" class="rm">remover</button></div>`:''}</div></div>`).join('')+'</div>'+(erros.some(x=>!/Como o nome vai aparecer|Não escreva/.test(x.r.erro))?`<div class="ctt"><span>Seu setor não aparece na lista?</span><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/5562982260692?text=${encodeURIComponent('Olá! Não encontro o meu setor no portal adcampinas.com: '+erros.filter(x=>!/Como o nome vai aparecer|Não escreva/.test(x.r.erro)).map(x=>'“'+x.l+'”').join(', ')+'. Podem incluir?')}">Falar com a secretaria no WhatsApp</a></div>`:'');
+        `<div class="it no"><span class="ic">!</span><div class="tx"><span class="nm">“${esc(x.l)}”</span><small>${esc(x.r.erro)}</small>${(x.r.sugestoes&&x.r.sugestoes.length)||x.r.dup?`<div class="chips">${(x.r.sugestoes||[]).map(s=>`<button data-i="${i}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}${x.r.manter?`<button data-i="${i}" data-s="${esc(x.r.manter)}" data-k="1" class="rm">manter “${esc(x.r.manter)}”</button>`:''}<button data-i="${i}" data-s="" class="rm">remover</button></div>`:''}</div></div>`).join('')+'</div>';
     res.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(b.dataset.k)_aceitos.add(chaveAceita(b.dataset.s));const L=linhas();if(b.dataset.s)L[+b.dataset.i]=b.dataset.s;else L.splice(+b.dataset.i,1);inp.value=L.join('\n');validar();});
     if(erros.length){nomes=null;render();res.scrollIntoView({behavior:'smooth',block:'center'});return;}
     inp.value=rs.map(x=>x.r.nome).join('\n');
