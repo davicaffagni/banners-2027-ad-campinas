@@ -172,6 +172,7 @@ figcaption b{display:block;font-size:13px;line-height:1.2}figcaption small{displ
 .stage.demo canvas{filter:saturate(.9) brightness(1.01)}
 .empty{text-align:center;color:var(--mut);padding:40px}
 footer{text-align:center;padding:56px 20px 44px;color:var(--mut);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+footer .sug-cta{position:relative;text-transform:none;letter-spacing:0;font-size:15px;color:#5a2a06;margin:0 auto 30px;max-width:520px;line-height:1.6;background:#fffaf5;border:1px solid #efcdb9;border-radius:18px;padding:14px 20px;box-shadow:0 6px 18px rgba(112,61,15,.08)}footer .sug-cta a{display:inline-block;margin-left:4px;color:#8a4b12;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 footer .oline{width:120px;margin:0 auto 16px}
 /* abas entre portais + link do Drive */
 .abas{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:16px 12px 0}
@@ -235,7 +236,7 @@ footer .oline{width:120px;margin:0 auto 16px}
     <div class="stage demo" id="stage"><div class="demo-tag" id="demo">Exemplo · confira os nomes para liberar o download</div></div>
   </section>
 </main>
-<footer><div class="oline"></div>AD Campinas · 2027 Ano do Aperfeiçoamento · Efésios 4:13</footer>
+<footer><div class="sug-cta"><span>Tem uma ideia ou sugestão para o portal?</span> <a href="#sugestoes" data-sug>Fale com a gente</a></div><div class="oline"></div>AD Campinas · 2027 Ano do Aperfeiçoamento · Efésios 4:13</footer>
 </div>
 <script>
 const FORMATS=[
@@ -664,7 +665,7 @@ async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
   catch(e){marcar(atual);alert('Não foi possível abrir esta aba. Confira a internet e tente de novo.');}
   finally{ocupado=false;}}
 function sobre(){document.title='Sobre o portal · 2027 Ano do Aperfeiçoamento — AD Campinas';
-  const st=raiz.querySelector('.steps');if(st)st.remove();raiz.querySelector('main.app').outerHTML=SOBRE;
+  const st=raiz.querySelector('.steps');if(st)st.remove();const cta=raiz.querySelector('.sug-cta');if(cta)cta.remove();raiz.querySelector('main.app').outerHTML=SOBRE;
   const d=document.createElement('div');d.className='hero-logo lg';logoGlobo(d,STATE.logoAnim.src,STATE.logoAnim.coef);raiz.querySelector('.brand').before(d);}
 document.addEventListener('submit',async e=>{if(e.target.id!=='sugForm')return;e.preventDefault();
   const $=id=>document.getElementById(id),b=$('sugBtn'),r=$('sugRes'),msg=$('sugMsg').value.trim();
@@ -676,6 +677,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='sugForm')return;e
     e.target.reset();r.className='ok';r.textContent='Obrigado! Sua sugestão foi recebida.';}
   catch(err){r.className='er';r.textContent='Não foi possível enviar agora. Confira a internet e tente de novo.';}
   finally{b.disabled=false;b.textContent='Enviar sugestão';}});
+document.addEventListener('click',async e=>{if(!e.target.closest('a[data-sug]'))return;e.preventDefault();await abrir('sobre');const ir=()=>{const s=document.getElementById('sugestoes');if(s)s.scrollIntoView({block:'start'});};[0,300,800,1500,2500].forEach(t=>setTimeout(ir,t));setTimeout(()=>{const m=document.getElementById('sugMsg');if(m)m.focus({preventScroll:true});},2600);});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-p]');if(!a)return;e.preventDefault();abrir(a.dataset.p);});
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 abrir('ad');})(); // sempre abre na aba AD Campinas</script><script>(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;

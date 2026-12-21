@@ -240,7 +240,7 @@ async function abrir(p){if(p===atual||ocupado)return;ocupado=true;
   catch(e){marcar(atual);alert('Não foi possível abrir esta aba. Confira a internet e tente de novo.');}
   finally{ocupado=false;}}
 function sobre(){document.title='Sobre o portal · 2027 Ano do Aperfeiçoamento — AD Campinas';
-  const st=raiz.querySelector('.steps');if(st)st.remove();raiz.querySelector('main.app').outerHTML=SOBRE;
+  const st=raiz.querySelector('.steps');if(st)st.remove();const cta=raiz.querySelector('.sug-cta');if(cta)cta.remove();raiz.querySelector('main.app').outerHTML=SOBRE;
   const d=document.createElement('div');d.className='hero-logo lg';logoGlobo(d,STATE.logoAnim.src,STATE.logoAnim.coef);raiz.querySelector('.brand').before(d);}
 document.addEventListener('submit',async e=>{if(e.target.id!=='sugForm')return;e.preventDefault();
   const $=id=>document.getElementById(id),b=$('sugBtn'),r=$('sugRes'),msg=$('sugMsg').value.trim();
@@ -252,6 +252,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='sugForm')return;e
     e.target.reset();r.className='ok';r.textContent='Obrigado! Sua sugestão foi recebida.';}
   catch(err){r.className='er';r.textContent='Não foi possível enviar agora. Confira a internet e tente de novo.';}
   finally{b.disabled=false;b.textContent='Enviar sugestão';}});
+document.addEventListener('click',async e=>{if(!e.target.closest('a[data-sug]'))return;e.preventDefault();await abrir('sobre');const ir=()=>{const s=document.getElementById('sugestoes');if(s)s.scrollIntoView({block:'start'});};[0,300,800,1500,2500].forEach(t=>setTimeout(ir,t));setTimeout(()=>{const m=document.getElementById('sugMsg');if(m)m.focus({preventScroll:true});},2600);});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-p]');if(!a)return;e.preventDefault();abrir(a.dataset.p);});
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 abrir('ad');})(); // sempre abre na aba AD Campinas"""
